@@ -1,0 +1,2309 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PopBestiary TCG" />
+  <meta name="theme-color" content="#061410" />
+  <title>PopBestiary TCG — Édition 1000 Créatures</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cinzel Decorative (Fantasy Title), Cinzel & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;700;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-emerald-deep: #05110d;
+      --panel-emerald: #0a1f18;
+      --gold: #f5c451;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: #05110d;
+      color: #f1f5f9;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 18% 10%, rgba(16, 185, 129, 0.14), transparent 38%),
+        radial-gradient(circle at 82% 18%, rgba(245, 196, 81, 0.09), transparent 42%),
+        radial-gradient(circle at 50% 92%, rgba(6, 78, 59, 0.25), transparent 50%),
+        linear-gradient(180deg, #040d0a 0%, #071913 50%, #040e0b 100%);
+    }
+
+    .font-display {
+      font-family: 'Cinzel', Georgia, serif;
+    }
+
+    .font-fantasy-title {
+      font-family: 'Cinzel Decorative', 'Cinzel', Georgia, serif;
+      letter-spacing: 0.06em;
+      text-shadow:
+        0 2px 10px rgba(245, 196, 81, 0.42),
+        0 1px 0 rgba(120, 53, 15, 0.95);
+    }
+
+    /* Gold Embossed Text with Fallback */
+    .gold-emboss {
+      color: #fcd34d;
+      background: linear-gradient(180deg, #fef3c7 0%, #fbbf24 52%, #d97706 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #061410;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #134e3a;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #10b981;
+    }
+
+    /* 3D Card Flip & Holographic Foil Effects */
+    .perspective-1200 {
+      perspective: 1200px;
+      -webkit-perspective: 1200px;
+    }
+
+    .card-3d-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+    }
+
+    .card-3d-inner.is-flipped {
+      transform: rotateY(180deg);
+      -webkit-transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1rem;
+      overflow: hidden;
+    }
+
+    .card-face-back {
+      transform: rotateY(0deg);
+      -webkit-transform: rotateY(0deg);
+    }
+
+    .card-face-front {
+      transform: rotateY(180deg);
+      -webkit-transform: rotateY(180deg);
+    }
+
+    /* Rarity Borders & Glows */
+    .rarity-Commune {
+      border: 2px solid #64748b;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+    }
+    .rarity-Peu-commune {
+      border: 2px solid #10b981;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.25);
+    }
+    .rarity-Rare {
+      border: 2px solid #38bdf8;
+      box-shadow: 0 10px 28px rgba(56, 189, 248, 0.35);
+    }
+    .rarity-Epique {
+      border: 2px solid #c084fc;
+      box-shadow: 0 12px 32px rgba(192, 132, 252, 0.42);
+    }
+    .rarity-Mythique {
+      border: 2px solid #f43f5e;
+      box-shadow: 0 0 34px rgba(244, 63, 94, 0.65), 0 0 58px rgba(251, 191, 36, 0.38);
+    }
+
+    /* Interactive Holographic Foil Overlay */
+    .holo-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      mix-blend-mode: color-dodge;
+      background: radial-gradient(
+        circle at var(--mx, 50%) var(--my, 50%),
+        rgba(255, 255, 255, 0.48) 0%,
+        rgba(251, 191, 36, 0.35) 25%,
+        rgba(52, 211, 153, 0.32) 48%,
+        rgba(192, 132, 252, 0.28) 70%,
+        transparent 88%
+      );
+      animation: holoDrift 4.8s ease-in-out infinite;
+    }
+
+    .has-holo .holo-sheen {
+      opacity: 0.78;
+    }
+
+    @keyframes holoDrift {
+      0%, 100% { filter: hue-rotate(0deg); }
+      50% { filter: hue-rotate(35deg); }
+    }
+
+    /* Brushed Metallic Emerald-Green Foil Booster Pack & Card Backs */
+    .booster-foil {
+      background-color: #043b2c;
+      background-image:
+        /* Brushed metal micro-grain */
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.035) 0px,
+          rgba(255, 255, 255, 0.035) 1px,
+          rgba(0, 0, 0, 0.07) 1px,
+          rgba(0, 0, 0, 0.07) 3px
+        ),
+        /* Diagonal chrome-jade specular reflection */
+        linear-gradient(
+          125deg,
+          rgba(167, 243, 208, 0.30) 0%,
+          rgba(16, 185, 129, 0.06) 24%,
+          rgba(255, 255, 255, 0.36) 44%,
+          rgba(5, 150, 105, 0.08) 56%,
+          rgba(110, 231, 183, 0.26) 78%,
+          rgba(6, 78, 59, 0.16) 100%
+        ),
+        /* Deep metallic emerald base */
+        linear-gradient(
+          155deg,
+          #022c22 0%,
+          #065f46 26%,
+          #059669 48%,
+          #047857 68%,
+          #022c22 100%
+        );
+      box-shadow:
+        0 26px 55px -12px rgba(0, 0, 0, 0.88),
+        0 0 36px rgba(16, 185, 129, 0.28),
+        inset 0 1px 1px rgba(209, 250, 229, 0.55),
+        inset 0 -3px 14px rgba(2, 44, 34, 0.85);
+      transition: box-shadow 0.3s ease, transform 0.3s ease;
+    }
+
+    .booster-foil:hover {
+      box-shadow:
+        0 30px 62px -12px rgba(0, 0, 0, 0.92),
+        0 0 48px rgba(52, 211, 153, 0.44),
+        inset 0 1px 2px rgba(236, 253, 245, 0.72),
+        inset 0 -3px 14px rgba(2, 44, 34, 0.9);
+    }
+
+    .booster-crimp {
+      background-color: #033a2c;
+      background-image:
+        linear-gradient(180deg, rgba(167, 243, 208, 0.24), rgba(2, 44, 34, 0.58)),
+        repeating-linear-gradient(
+          90deg,
+          rgba(209, 250, 229, 0.22) 0px,
+          rgba(209, 250, 229, 0.22) 3px,
+          rgba(2, 44, 34, 0.65) 3px,
+          rgba(2, 44, 34, 0.65) 6px
+        );
+    }
+
+    .tear-track {
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Animations */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float-slow {
+      animation: floatSlow 3.8s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop-in {
+      animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .sparkle-particle {
+      position: fixed;
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 9999;
+      animation: sparkBurst 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes sparkBurst {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--tx), var(--ty)) scale(0.15);
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== STICKY HEADER & NAVIGATION ==================== -->
+  <header class="sticky top-0 z-40 bg-[#05120e]/92 backdrop-blur-md border-b border-emerald-900/60 shadow-lg">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <!-- Brand Title -->
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl booster-foil border border-emerald-300/50 flex items-center justify-center shadow-md shrink-0">
+            <span class="text-lg">🐉</span>
+          </div>
+          <div>
+            <h1 class="font-fantasy-title gold-emboss text-lg sm:text-2xl font-black leading-tight">
+              POPBESTIARY TCG
+            </h1>
+            <p class="text-[11px] text-emerald-200/75">
+              Encyclopédie &amp; Cartes à Collectionner • <span id="headerTotalCount" class="text-amber-300 font-bold">1000</span> Créatures
+            </p>
+          </div>
+        </div>
+
+        <!-- Quick Add Card Button (Mobile & Desktop) -->
+        <button id="openAddModalBtn" class="px-3 py-2 rounded-xl bg-emerald-900/70 hover:bg-emerald-800 text-amber-300 border border-emerald-500/40 text-xs font-bold transition flex items-center gap-1.5 shrink-0">
+          <span>➕</span> <span class="hidden sm:inline">Ajouter une carte</span><span class="sm:hidden">Ajouter</span>
+        </button>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1.5 sm:gap-2 bg-[#071a14] p-1 rounded-xl border border-emerald-900/70 overflow-x-auto max-w-full">
+        <button data-tab="booster" class="nav-btn active px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 whitespace-nowrap bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow">
+          <span>✨</span> Booster
+        </button>
+        <button data-tab="binder" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-emerald-100/80 hover:text-white hover:bg-emerald-900/50 transition flex items-center gap-1.5 whitespace-nowrap">
+          <span>📖</span> Classeur <span id="navOwnedBadge" class="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-emerald-950 text-amber-300 border border-emerald-700/60">0/1000</span>
+        </button>
+        <button data-tab="fusion" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-emerald-100/80 hover:text-white hover:bg-emerald-900/50 transition flex items-center gap-1.5 whitespace-nowrap">
+          <span>⚗️</span> Fusion
+        </button>
+        <button data-tab="data" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-emerald-100/80 hover:text-white hover:bg-emerald-900/50 transition flex items-center gap-1.5 whitespace-nowrap">
+          <span>💾</span> Données
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs sm:max-w-sm"></div>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7">
+
+    <!-- ==================== TAB 1: BOOSTER OPENING ==================== -->
+    <section id="tab-booster" class="tab-panel">
+      <div class="flex flex-col items-center justify-center min-h-[70vh]">
+        <!-- Universe Selector & Progress Bar -->
+        <div class="w-full max-w-2xl mb-6 bg-[#081c16]/90 border border-emerald-800/60 rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-300/80">Booster :</span>
+            <select id="boosterUniverseSelect" class="bg-[#04100c] border border-emerald-700/70 text-emerald-50 text-xs sm:text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-amber-400">
+              <option value="ALL">🌌 Multivers Aléatoire (1000 créatures)</option>
+              <option value="Cinéma">🎬 Cinéma (250 créatures)</option>
+              <option value="Séries">📺 Séries (250 créatures)</option>
+              <option value="Jeux vidéo">🎮 Jeux vidéo (250 créatures)</option>
+              <option value="Animés">⛩️ Animés (250 créatures)</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-3 text-xs text-emerald-100/90">
+            <span>Ouverts : <strong id="boostersOpenedCount" class="text-amber-300">0</strong></span>
+            <span class="text-emerald-700">|</span>
+            <span>Collection : <strong id="boosterCollectionProgress" class="text-emerald-400">0%</strong></span>
+          </div>
+        </div>
+
+        <!-- Closed Metallic Emerald Booster Pack Stage -->
+        <div id="boosterClosedStage" class="flex flex-col items-center">
+          <div id="boosterPackVisual" class="relative w-72 sm:w-80 rounded-2xl booster-foil border border-emerald-300/50 select-none animate-float-slow overflow-hidden">
+            <!-- Top Crimp -->
+            <div class="h-4 booster-crimp border-b border-emerald-200/25"></div>
+
+            <!-- Interactive Tear Strip (72% threshold + elastic spring-back) -->
+            <div id="tearStripContainer" class="tear-track relative h-14 bg-gradient-to-r from-emerald-950/65 via-emerald-500/25 to-emerald-950/65 border-y-2 border-dashed border-amber-300/85 flex items-center px-2 overflow-hidden cursor-grab active:cursor-grabbing">
+              <!-- Progress Fill -->
+              <div id="tearProgressFill" class="absolute inset-y-0 left-0 bg-gradient-to-r from-emerald-400/50 via-amber-300/55 to-yellow-200/75 w-0 pointer-events-none"></div>
+
+              <!-- Instruction Text -->
+              <div id="tearInstruction" class="w-full text-center text-[11px] sm:text-xs font-bold uppercase tracking-widest text-emerald-100 drop-shadow pointer-events-none pl-9">
+                Glissez pour déchirer ➔
+              </div>
+
+              <!-- Draggable Tear Tab -->
+              <div id="tearHandle" class="absolute left-2 w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-200 via-amber-300 to-amber-500 text-slate-950 shadow-lg shadow-emerald-950/70 flex items-center justify-center font-black text-base z-10 border border-emerald-100">
+                ✂️
+              </div>
+            </div>
+
+            <!-- Booster Artwork Body -->
+            <div class="p-6 flex flex-col items-center text-center relative">
+              <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_32%,rgba(110,231,183,0.28),transparent_66%)] pointer-events-none"></div>
+
+              <span class="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest bg-emerald-950/80 text-emerald-200 border border-emerald-300/40 shadow-sm mb-3">
+                Édition Émeraude • 2 Cartes
+              </span>
+
+              <div class="w-28 h-28 rounded-full bg-gradient-to-b from-emerald-950/90 to-slate-950/90 border-2 border-emerald-300/60 flex items-center justify-center shadow-[0_0_24px_rgba(16,185,129,0.38),inset_0_2px_10px_rgba(0,0,0,0.8)] mb-4 relative">
+                <svg class="w-16 h-16 text-amber-300 drop-shadow-[0_0_12px_rgba(52,211,153,0.75)]" viewBox="0 0 64 64" fill="none">
+                  <polygon points="32,4 40,22 60,24 45,38 49,58 32,48 15,58 19,38 4,24 24,22" stroke="currentColor" stroke-width="2.5" fill="rgba(16,185,129,0.25)"/>
+                  <circle cx="32" cy="32" r="9" stroke="#6ee7b7" stroke-width="2.5" fill="rgba(251,191,36,0.32)"/>
+                </svg>
+              </div>
+
+              <h2 class="font-fantasy-title gold-emboss text-2xl sm:text-[26px] font-black">
+                POPBESTIARY
+              </h2>
+              <p class="text-xs text-emerald-100/85 mt-1">
+                1000 Créatures Iconiques de la Pop-Culture
+              </p>
+
+              <div class="mt-5 grid grid-cols-3 gap-2 w-full text-[10px] text-emerald-50 bg-emerald-950/75 rounded-xl p-2.5 border border-emerald-300/25">
+                <div>
+                  <div class="font-bold text-emerald-300">Rare+</div>
+                  <div>Garanti / Pack</div>
+                </div>
+                <div class="border-x border-emerald-300/20">
+                  <div class="font-bold text-amber-300">Épique</div>
+                  <div>18% Chance</div>
+                </div>
+                <div>
+                  <div class="font-bold text-rose-300">Mythique</div>
+                  <div>6% Chance</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom Crimp -->
+            <div class="h-4 booster-crimp border-t border-emerald-200/25"></div>
+          </div>
+
+          <button id="quickOpenBoosterBtn" class="mt-5 px-5 py-2.5 rounded-xl bg-emerald-950/90 hover:bg-emerald-900 text-emerald-100 text-xs font-semibold border border-emerald-700/70 transition flex items-center gap-2 shadow">
+            <span>⚡</span> Ouverture rapide (clic)
+          </button>
+        </div>
+
+        <!-- Opened Booster Cards Reveal Stage -->
+        <div id="boosterOpenedStage" class="hidden w-full max-w-4xl flex-col items-center">
+          <div class="text-center mb-5">
+            <h3 class="font-display text-xl sm:text-2xl font-bold text-amber-300">Nouvelles Cartes Révélées !</h3>
+            <p class="text-xs sm:text-sm text-emerald-200/75">Touchez chaque carte pour la retourner, puis cliquez sur une carte révélée pour lire sa fiche encyclopédique.</p>
+          </div>
+
+          <!-- 2 Cards Grid -->
+          <div id="boosterCardsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 w-full max-w-2xl justify-items-center"></div>
+
+          <!-- Action Buttons -->
+          <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <button id="revealAllCardsBtn" class="px-5 py-3 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-semibold text-sm border border-emerald-500/40 shadow-lg transition">
+              👁️ Tout retourner
+            </button>
+            <button id="openAnotherBoosterBtn" class="px-6 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/25 transition">
+              ✨ Nouveau Booster
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: COLLECTION BINDER ==================== -->
+    <section id="tab-binder" class="tab-panel hidden">
+      <!-- Stats & Filters Header -->
+      <div class="bg-[#081c16]/95 border border-emerald-800/60 rounded-2xl p-4 sm:p-5 mb-6 shadow-lg">
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-emerald-900/70">
+          <div>
+            <h2 class="font-display text-xl sm:text-2xl font-bold text-white">Classeur Encyclopédique</h2>
+            <p class="text-xs sm:text-sm text-emerald-200/75 mt-0.5">
+              Possédées : <strong id="binderUniqueCount" class="text-amber-300">0</strong> / <strong id="binderTotalCount">1000</strong> uniques
+              (<strong id="binderTotalCopies" class="text-emerald-400">0</strong> exemplaires au total)
+            </p>
+          </div>
+
+          <!-- Universe Counters -->
+          <div class="flex flex-wrap gap-1.5 text-xs">
+            <span class="px-2.5 py-1 rounded-lg bg-[#04100c] border border-emerald-800/60 text-emerald-100">🎬 <span id="statCinema">0/250</span></span>
+            <span class="px-2.5 py-1 rounded-lg bg-[#04100c] border border-emerald-800/60 text-emerald-100">📺 <span id="statSeries">0/250</span></span>
+            <span class="px-2.5 py-1 rounded-lg bg-[#04100c] border border-emerald-800/60 text-emerald-100">🎮 <span id="statGames">0/250</span></span>
+            <span class="px-2.5 py-1 rounded-lg bg-[#04100c] border border-emerald-800/60 text-emerald-100">⛩️ <span id="statAnime">0/250</span></span>
+          </div>
+        </div>
+
+        <!-- Filter Controls -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mt-4">
+          <div class="lg:col-span-2">
+            <input id="searchInput" type="text" placeholder="Rechercher nom, espèce, origine, #ID..." class="w-full bg-[#04100c] border border-emerald-800/80 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-emerald-500/60 focus:outline-none focus:border-amber-400" />
+          </div>
+          <select id="filterUniverse" class="bg-[#04100c] border border-emerald-800/80 rounded-xl px-3 py-2.5 text-sm text-emerald-50 focus:outline-none focus:border-amber-400">
+            <option value="ALL">Tous les univers</option>
+            <option value="Cinéma">🎬 Cinéma</option>
+            <option value="Séries">📺 Séries</option>
+            <option value="Jeux vidéo">🎮 Jeux vidéo</option>
+            <option value="Animés">⛩️ Animés</option>
+          </select>
+          <select id="filterRarity" class="bg-[#04100c] border border-emerald-800/80 rounded-xl px-3 py-2.5 text-sm text-emerald-50 focus:outline-none focus:border-amber-400">
+            <option value="ALL">Toutes les raretés</option>
+            <option value="Commune">Commune</option>
+            <option value="Peu commune">Peu commune</option>
+            <option value="Rare">Rare</option>
+            <option value="Épique">Épique</option>
+            <option value="Mythique">Mythique</option>
+          </select>
+          <select id="filterOwnership" class="bg-[#04100c] border border-emerald-800/80 rounded-xl px-3 py-2.5 text-sm text-emerald-50 focus:outline-none focus:border-amber-400">
+            <option value="ALL">Toutes les cartes</option>
+            <option value="OWNED">✅ Possédées uniquement</option>
+            <option value="MISSING">🔒 Manquantes uniquement</option>
+            <option value="DUPLICATES">♻️ Doublons (2+)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Cards Grid -->
+      <div id="binderGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-5"></div>
+
+      <!-- Pagination Controls -->
+      <div id="binderPagination" class="mt-8 flex flex-wrap items-center justify-center gap-2"></div>
+    </section>
+
+    <!-- ==================== TAB 3: DUPLICATE FUSION WORKSHOP ==================== -->
+    <section id="tab-fusion" class="tab-panel hidden">
+      <div class="bg-[#081c16]/95 border border-emerald-800/60 rounded-2xl p-5 sm:p-6 mb-6 shadow-lg">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="font-display text-xl sm:text-2xl font-bold text-amber-300">Atelier de Fusion des Doublons</h2>
+            <p class="text-xs sm:text-sm text-emerald-200/80 mt-1">
+              Fusionnez <strong class="text-white">3 doublons excédentaires</strong> d'une même rareté (en conservant toujours 1 exemplaire dans votre classeur) pour obtenir une carte de <strong class="text-amber-300">rareté supérieure</strong>.
+            </p>
+          </div>
+          <div class="px-4 py-2.5 rounded-xl bg-emerald-950/80 border border-emerald-600/40 text-xs text-emerald-200 font-medium">
+            Commune ➔ Peu commune ➔ Rare ➔ Épique ➔ Mythique
+          </div>
+        </div>
+      </div>
+
+      <div id="fusionRecipesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+    </section>
+
+    <!-- ==================== TAB 4: DATA IMPORT / EXPORT ==================== -->
+    <section id="tab-data" class="tab-panel hidden">
+      <div class="max-w-3xl mx-auto space-y-5">
+        <div class="bg-[#081c16]/95 border border-emerald-800/60 rounded-2xl p-5 sm:p-6 shadow-lg">
+          <h2 class="font-display text-xl font-bold text-white mb-2">Sauvegarde &amp; Exportation</h2>
+          <p class="text-xs sm:text-sm text-emerald-200/75 mb-4">
+            Exportez l'intégralité de vos 1000 créatures (avec leurs visuels SVG et votre progression) au format JSON ou CSV.
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <button id="exportJsonBtn" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold transition">
+              📥 Exporter Sauvegarde JSON
+            </button>
+            <button id="exportCsvBtn" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition">
+              📊 Exporter Encyclopédie CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-[#081c16]/95 border border-emerald-800/60 rounded-2xl p-5 sm:p-6 shadow-lg">
+          <h3 class="font-display text-lg font-bold text-white mb-2">Importer une Sauvegarde (JSON ou CSV)</h3>
+          <p class="text-xs sm:text-sm text-emerald-200/75 mb-4">
+            Restaurez votre collection et vos cartes personnalisées à partir d'un fichier JSON ou CSV exporté précédemment.
+          </p>
+          <input id="importFileInput" type="file" accept=".json,.csv" class="block w-full text-sm text-emerald-100 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-bold file:bg-amber-400 file:text-slate-950 hover:file:bg-amber-300 cursor-pointer" />
+        </div>
+
+        <div class="bg-rose-950/35 border border-rose-800/60 rounded-2xl p-5 sm:p-6">
+          <h3 class="font-display text-lg font-bold text-rose-300 mb-2">Réinitialisation de la Progression</h3>
+          <p class="text-xs sm:text-sm text-rose-200/75 mb-4">
+            Remet à zéro vos cartes possédées tout en conservant les 1000 créatures du bestiaire.
+          </p>
+          <button id="resetProgressBtn" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold transition">
+            🗑️ Réinitialiser ma collection
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== CREATURE INSPECTION & LIVE EDIT MODAL ==================== -->
+  <div id="creatureModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-[#071813] border border-emerald-700/70 rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl my-auto animate-pop-in">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-5 py-3.5 bg-[#040f0c] border-b border-emerald-900/80">
+        <div class="flex items-center gap-2.5">
+          <span id="modalCardId" class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-emerald-950 text-amber-300 border border-emerald-800">#0001</span>
+          <span id="modalRarityBadge" class="text-xs font-bold px-2.5 py-1 rounded-lg">Rareté</span>
+          <span id="modalOwnedBadge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-950/80 text-emerald-200">x0</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="toggleEditModeBtn" class="px-3 py-1.5 rounded-lg bg-emerald-900/80 hover:bg-emerald-800 text-xs font-semibold text-amber-300 border border-emerald-700/60 transition">
+            ✏️ Éditer
+          </button>
+          <button id="closeModalBtn" class="w-8 h-8 rounded-lg bg-emerald-950 hover:bg-rose-600 text-emerald-200 hover:text-white flex items-center justify-center font-bold transition">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal View Content -->
+      <div id="modalViewContent" class="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-6 max-h-[82vh] overflow-y-auto">
+        <!-- Left Artwork Column -->
+        <div class="md:col-span-5 flex flex-col items-center">
+          <div id="modalArtworkFrame" class="w-full max-w-[260px] aspect-[3/4] rounded-2xl overflow-hidden relative shadow-xl">
+            <img id="modalArtworkImg" src="" alt="Illustration" class="w-full h-full object-cover" />
+            <div class="holo-sheen"></div>
+          </div>
+          <div class="mt-3 text-center">
+            <div id="modalUniverse" class="text-xs font-bold uppercase tracking-wider text-amber-400">Univers</div>
+            <div id="modalFirstApp" class="text-xs text-emerald-200/75 mt-1">Première apparition</div>
+          </div>
+        </div>
+
+        <!-- Right Encyclopedic Details Column -->
+        <div class="md:col-span-7 space-y-3.5">
+          <div>
+            <h3 id="modalName" class="font-display text-2xl font-black text-white">Nom</h3>
+            <p id="modalEspece" class="text-xs font-semibold uppercase tracking-wider text-emerald-400 mt-0.5">Espèce / Classification</p>
+          </div>
+
+          <p id="modalDesc" class="text-sm text-emerald-50/90 leading-relaxed bg-[#04100c] p-3.5 rounded-xl border border-emerald-900/70">
+            Description
+          </p>
+
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div class="bg-[#04100c] p-3 rounded-xl border border-emerald-900/70">
+              <div class="text-emerald-400/80 font-semibold mb-0.5">📏 Taille</div>
+              <div id="modalTaille" class="text-white font-medium">-</div>
+            </div>
+            <div class="bg-[#04100c] p-3 rounded-xl border border-emerald-900/70">
+              <div class="text-emerald-400/80 font-semibold mb-0.5">⚖️ Poids</div>
+              <div id="modalPoids" class="text-white font-medium">-</div>
+            </div>
+            <div class="bg-[#04100c] p-3 rounded-xl border border-emerald-900/70 col-span-2">
+              <div class="text-emerald-400/80 font-semibold mb-0.5">🌍 Origine géographique</div>
+              <div id="modalOrigine" class="text-white font-medium">-</div>
+            </div>
+            <div class="bg-[#04100c] p-3 rounded-xl border border-emerald-900/70 col-span-2">
+              <div class="text-emerald-400/80 font-semibold mb-0.5">🧬 Matières &amp; Composition</div>
+              <div id="modalMatieres" class="text-white font-medium">-</div>
+            </div>
+            <div class="bg-emerald-950/45 p-3 rounded-xl border border-emerald-700/50">
+              <div class="text-emerald-300 font-semibold mb-0.5">⚔️ Points forts</div>
+              <div id="modalForts" class="text-emerald-50 font-medium">-</div>
+            </div>
+            <div class="bg-rose-950/35 p-3 rounded-xl border border-rose-800/50">
+              <div class="text-rose-300 font-semibold mb-0.5">🛡️ Points faibles</div>
+              <div id="modalFaibles" class="text-rose-100 font-medium">-</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Edit Form -->
+      <form id="modalEditForm" class="hidden p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-h-[82vh] overflow-y-auto">
+        <div>
+          <label class="block text-xs text-emerald-300 mb-1">Nom *</label>
+          <input name="nom" required class="w-full bg-[#04100c] border border-emerald-800 rounded-xl px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-emerald-300 mb-1">Espèce / Classification *</label>
+          <input name="espece" required class="w-full bg-[#04100c] border border-emerald-800 rounded-xl px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-emerald-300 mb-1">Univers *</label>
+          <select name="univers" class="w-full bg-[#04100c] border border-emerald-800 rounded-xl px-3 py-2 text-sm text-white">
+            <option value="Cinéma">Cinéma</option>
+            <option value="Séries">Séries</option>
+            <option value="Jeux vidéo">Jeux vidéo</option>
+            <option value="Animés">Animés</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-emerald-300 mb-1">Rareté *</label>
+          <select name="rarete" class="w-full bg-[#04100c] border border-emerald-800 rounded-xl px-3 py-2 text-sm text-white">
+            <option value="Commune">Commune</option>
+            <option value="Peu commune">Peu commune</option>
+            <option value="Rare">Rare</option>
+            <option value="Épique">Épique</option>
+            <option value="Mythique">Mythique</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-emerald-300 mb-1">Première apparition *</label>
+          <input name="premiere_apparition" required class="w-full bg-[#04100c] border border-emerald-800 rounded-xl px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-emerald-300 mb-1">Taille *</label>
+          <input name="taille" required class="w-full bg-[#04100c] border border-emerald-800 rounded-xl px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-emerald-300 mb-1">Poids *</label>
+          <input name="poids" required class="w-full bg-[#04100c] border border-emerald-800 rounded-xl px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-emerald-300 mb-1">Origine géographique *</label>
+          <input name="origine_geo" required class="w-full bg-[#04100c] border border-emerald-800 rounded-xl px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-emerald-300 mb-1">Matières *</label>
+          <input name="matieres" required class="w-full bg-[#04100c] border border-emerald-800 rounded-xl px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-emerald-300 mb-1">Points forts *</label>
+          <input name="points_forts" required class="w-full bg-[#04100c] border border-emerald-800 rounded-xl px-3 py-2 text-sm text-white" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs text-emerald-300 mb-1">Points faibles *</label>
+          <input name="points_faibles" required class="w-full bg-[#04100c] border border-emerald-800 rounded-xl px-3 py-2 text-sm text-white" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs text-emerald-300 mb-1">Description *</label>
+          <textarea name="description" rows="3" required class="w-full bg-[#04100c] border border-emerald-800 rounded-xl px-3 py-2 text-sm text-white"></textarea>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs text-emerald-300 mb-1">URL d'image personnalisée (laisser vide pour SVG auto)</label>
+          <input name="custom_image_url" placeholder="https://..." class="w-full bg-[#04100c] border border-emerald-800 rounded-xl px-3 py-2 text-sm text-white" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs text-emerald-300 mb-1">Ou importer une image locale</label>
+          <input id="editImageFileInput" type="file" accept="image/*" class="block w-full text-xs text-emerald-200 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-800 file:text-white" />
+        </div>
+        <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
+          <button type="button" id="cancelEditBtn" class="px-4 py-2 rounded-xl bg-emerald-950 text-emerald-200 text-xs font-semibold">Annuler</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold">💾 Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== '+ AJOUTER UNE CARTE' MODAL ==================== -->
+  <div id="addCardModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-[#071813] border border-emerald-700/70 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl my-auto animate-pop-in">
+      <div class="flex items-center justify-between px-5 py-3.5 bg-[#040f0c] border-b border-emerald-900/80">
+        <h3 class="font-display text-lg font-bold text-amber-300">➕ Ajouter une Nouvelle Carte</h3>
+        <button id="closeAddModalBtn" class="w-8 h-8 rounded-lg bg-emerald-950 hover:bg-rose-600 text-emerald-200 hover:text-white flex items-center justify-center font-bold transition">
+          ✕
+        </button>
+      </div>
+
+      <form id="createCardForm" class="p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-h-[82vh] overflow-y-auto">
+        <div>
+          <label class="block text-xs font-semibold text-emerald-200 mb-1">Nom de la créature *</label>
+          <input name="nom" required placeholder="Ex: Dragon d'Émeraude" class="w-full bg-[#04100c] border border-emerald-800 rounded-xl px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-emerald-200 mb-1">Espèce / Classification *</label>
+          <input name="espece" required placeholder="Ex: Wyverne Ancestrale" class="w-full bg-[#04100c] border border-emerald-800 rounded-xl px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-emerald-200 mb-1">Univers *</label>
+          <select name="univers" class="w-full bg-[#04100c] border border-emerald-800 rounded-xl px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none">
+            <option value="Cinéma">🎬 Cinéma</option>
+            <option value="Séries">📺 Séries</option>
+            <option value="Jeux vidéo">🎮 Jeux vidéo</option>
+            <option value="Animés">⛩️ Animés</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-emerald-200 mb-1">Rareté *</label>
+          <select name="rarete" class="w-full bg-[#04100c] border border-emerald-800 rounded-xl px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none">
+            <option value="Commune">Commune</option>
+            <option value="Peu commune">Peu commune</option>
+            <option value="Rare">Rare</option>
+            <option value="Épique">Épique</option>
+            <option value="Mythique">Mythique</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-emerald-200 mb-1">Première apparition *</label>
+          <input name="premiere_apparition" required placeholder="Ex: Film (2025)" class="w-full bg-[#04100c] border border-emerald-800 rounded-xl px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-emerald-200 mb-1">Taille *</label>
+          <input name="taille" required placeholder="Ex: 16,5 m" class="w-full bg-[#04100c] border border-emerald-800 rounded-xl px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-emerald-200 mb-1">Poids *</label>
+          <input name="poids" required placeholder="Ex: 24 tonnes" class="w-full bg-[#04100c] border border-emerald-800 rounded-xl px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-emerald-200 mb-1">Origine géographique *</label>
+          <input name="origine_geo" required placeholder="Ex: Pics de Jade" class="w-full bg-[#04100c] border border-emerald-800 rounded-xl px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-emerald-200 mb-1">Matières / Composition *</label>
+          <input name="matieres" required placeholder="Ex: Écailles de jade, feu solaire" class="w-full bg-[#04100c] border border-emerald-800 rounded-xl px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-emerald-200 mb-1">Points forts *</label>
+          <input name="points_forts" required placeholder="Ex: Souffle solaire, vol supersonique" class="w-full bg-[#04100c] border border-emerald-800 rounded-xl px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold text-emerald-200 mb-1">Points faibles *</label>
+          <input name="points_faibles" required placeholder="Ex: Glace abyssale" class="w-full bg-[#04100c] border border-emerald-800 rounded-xl px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold text-emerald-200 mb-1">Description encyclopédique *</label>
+          <textarea name="description" rows="2" required placeholder="Histoire et capacités de la créature..." class="w-full bg-[#04100c] border border-emerald-800 rounded-xl px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-emerald-200 mb-1">URL d'image (optionnel)</label>
+          <input name="custom_image_url" placeholder="https://..." class="w-full bg-[#04100c] border border-emerald-800 rounded-xl px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-emerald-200 mb-1">Ou fichier image local</label>
+          <input id="createImageFileInput" type="file" accept="image/*" class="block w-full text-xs text-emerald-200 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-800 file:text-white" />
+        </div>
+        <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
+          <button type="button" id="cancelAddModalBtn" class="px-4 py-2.5 rounded-xl bg-emerald-950 text-emerald-200 text-xs font-semibold">Annuler</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 text-xs font-bold shadow">
+            ✨ Créer &amp; Ajouter à ma collection
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* --------------------------------------------------------------------------
+         1. MULTI-LAYER PROCEDURAL SVG ARTWORK GENERATOR
+         Tailored to creature archetype, universe, and rarity
+      -------------------------------------------------------------------------- */
+      const RARITY_PALETTES = {
+        "Commune": { primary: "#94a3b8", secondary: "#475569", accent: "#e2e8f0", bg1: "#0c141d", bg2: "#1e293b" },
+        "Peu commune": { primary: "#10b981", secondary: "#065f46", accent: "#6ee7b7", bg1: "#04261c", bg2: "#0a3d2e" },
+        "Rare": { primary: "#38bdf8", secondary: "#0369a1", accent: "#bae6fd", bg1: "#071d2e", bg2: "#0c3554" },
+        "Épique": { primary: "#c084fc", secondary: "#6b21a8", accent: "#f3e8ff", bg1: "#1b0e2e", bg2: "#341354" },
+        "Mythique": { primary: "#f43f5e", secondary: "#9f1239", accent: "#fde047", bg1: "#270713", bg2: "#3b0a2a" }
+      };
+
+      const UNIVERSE_MOTIFS = {
+        "Cinéma": "film",
+        "Séries": "signal",
+        "Jeux vidéo": "hex",
+        "Animés": "sakura"
+      };
+
+      function hashString(str) {
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return h >>> 0;
+      }
+
+      function detectArchetype(especeStr, nameStr) {
+        const s = (especeStr + " " + nameStr).toLowerCase();
+        if (/dragon|wyverne|drake|hydre|basilic|serpent|léviathan|leviathan|kaido|shenron|smaug|balerion|bahamut|rathalos|fatalis|alduin|ghidorah/.test(s)) return "dragon";
+        if (/mecha|robot|androïde|cyborg|gundam|eva|jaeger|terminator|sentinel|automate|golem|colosse|titan|armure|droid/.test(s)) return "mecha";
+        if (/spectre|fantôme|esprit|ombre|démon|demon|vampire|liche|mort|wraith|hollow|shinigami|maudit|cauchemar|ange/.test(s)) return "spectral";
+        if (/extraterrestre|alien|xénomorphe|predator|symbiote|cosmique|galaxie|celestial|stellaire|parasite|insecte|arachnide|infecté/.test(s)) return "cosmic";
+        if (/loup|bête|fauve|lion|ours|tigre|renard|kyubi|chimère|griffon|phénix|oiseau|aigle|requin|dinosaure|rex|kong|bison|souris/.test(s)) return "beast";
+        return "arcane";
+      }
+
+      function generateCreatureSVG(creature) {
+        const pal = RARITY_PALETTES[creature.rarete] || RARITY_PALETTES["Commune"];
+        const motif = UNIVERSE_MOTIFS[creature.univers] || "film";
+        const seed = hashString(`${creature.id}-${creature.nom}-${creature.espece}`);
+        const archetype = detectArchetype(creature.espece || "", creature.nom || "");
+
+        const rot1 = seed % 360;
+        const rot2 = (seed >> 4) % 360;
+        const scalePulse = (0.92 + ((seed % 15) / 100)).toFixed(2);
+        const starCount = creature.rarete === "Mythique" ? 18 : creature.rarete === "Épique" ? 13 : 8;
+
+        let particles = "";
+        for (let i = 0; i < starCount; i++) {
+          const px = ((seed * (i + 3) * 37) % 260) + 20;
+          const py = ((seed * (i + 7) * 53) % 300) + 20;
+          const pr = 1 + ((seed + i) % 3);
+          particles += `<circle cx="${px}" cy="${py}" r="${pr}" fill="${pal.accent}" opacity="${(0.28 + (i % 5) * 0.12).toFixed(2)}" />`;
+        }
+
+        let universeBackdrop = "";
+        if (motif === "film") {
+          universeBackdrop = `
+            <circle cx="150" cy="175" r="96" fill="none" stroke="${pal.primary}" stroke-width="1.5" stroke-dasharray="10 6" opacity="0.45"/>
+            <circle cx="150" cy="175" r="74" fill="none" stroke="${pal.accent}" stroke-width="1" opacity="0.35"/>
+            <polygon points="150,70 242,230 58,230" fill="none" stroke="${pal.primary}" stroke-width="1.2" opacity="0.28"/>
+          `;
+        } else if (motif === "signal") {
+          universeBackdrop = `
+            <ellipse cx="150" cy="175" rx="105" ry="60" transform="rotate(-24 150 175)" fill="none" stroke="${pal.primary}" stroke-width="1.5" opacity="0.45"/>
+            <ellipse cx="150" cy="175" rx="105" ry="60" transform="rotate(24 150 175)" fill="none" stroke="${pal.accent}" stroke-width="1.5" opacity="0.35"/>
+            <circle cx="150" cy="175" r="80" fill="none" stroke="${pal.secondary}" stroke-width="2" stroke-dasharray="4 8" opacity="0.5"/>
+          `;
+        } else if (motif === "hex") {
+          universeBackdrop = `
+            <polygon points="150,74 236,124 236,226 150,276 64,226 64,124" fill="none" stroke="${pal.primary}" stroke-width="1.8" opacity="0.45"/>
+            <polygon points="150,98 216,136 216,214 150,252 84,214 84,136" fill="none" stroke="${pal.accent}" stroke-width="1.1" stroke-dasharray="6 4" opacity="0.4"/>
+          `;
+        } else {
+          universeBackdrop = `
+            <circle cx="150" cy="175" r="92" fill="none" stroke="${pal.primary}" stroke-width="1.8" opacity="0.45"/>
+            <path d="M150 78 L168 157 L247 175 L168 193 L150 272 L132 193 L53 175 L132 157 Z" fill="none" stroke="${pal.accent}" stroke-width="1.3" opacity="0.38"/>
+          `;
+        }
+
+        let creatureBody = "";
+        if (archetype === "dragon") {
+          creatureBody = `
+            <g transform="translate(150,180) scale(${scalePulse})">
+              <path d="M-18,-10 C-75,-75 -125,-45 -115,15 C-90,-5 -65,5 -45,25 C-35,10 -25,8 -15,12 Z" fill="${pal.secondary}" stroke="${pal.accent}" stroke-width="2"/>
+              <path d="M18,-10 C75,-75 125,-45 115,15 C90,-5 65,5 45,25 C35,10 25,8 15,12 Z" fill="${pal.secondary}" stroke="${pal.accent}" stroke-width="2"/>
+              <path d="M0,75 C-35,75 -42,20 -18,-15 C-12,-45 12,-45 18,-15 C42,20 35,75 0,75 Z" fill="url(#coreGrad)" stroke="${pal.accent}" stroke-width="2.2"/>
+              <path d="M-12,-38 L-28,-74 L-4,-48 L0,-66 L4,-48 L28,-74 L12,-38 Z" fill="${pal.accent}"/>
+              <polygon points="-10,-26 -3,-22 -10,-19" fill="#ffffff"/>
+              <polygon points="10,-26 3,-22 10,-19" fill="#ffffff"/>
+              <ellipse cx="0" cy="16" rx="11" ry="22" fill="${pal.accent}" opacity="0.75"/>
+            </g>
+          `;
+        } else if (archetype === "mecha") {
+          creatureBody = `
+            <g transform="translate(150,180) scale(${scalePulse})">
+              <polygon points="-68,-35 -24,-48 -18,12 -64,22" fill="${pal.secondary}" stroke="${pal.accent}" stroke-width="2"/>
+              <polygon points="68,-35 24,-48 18,12 64,22" fill="${pal.secondary}" stroke="${pal.accent}" stroke-width="2"/>
+              <polygon points="-32,-42 32,-42 24,58 -24,58" fill="url(#coreGrad)" stroke="${pal.accent}" stroke-width="2.4"/>
+              <polygon points="-18,-72 18,-72 22,-42 -22,-42" fill="${pal.secondary}" stroke="${pal.accent}" stroke-width="2"/>
+              <polygon points="0,-92 7,-66 -7,-66" fill="${pal.accent}"/>
+              <rect x="-14" y="-60" width="28" height="7" rx="2" fill="#ffffff"/>
+              <polygon points="0,-16 16,0 0,16 -16,0" fill="${pal.accent}" stroke="#ffffff" stroke-width="1.5"/>
+            </g>
+          `;
+        } else if (archetype === "spectral") {
+          creatureBody = `
+            <g transform="translate(150,180) scale(${scalePulse})">
+              <path d="M0,-78 C48,-78 68,-28 54,28 C44,64 62,82 32,88 C18,68 8,74 0,92 C-8,74 -18,68 -32,88 C-62,82 -44,64 -54,28 C-68,-28 -48,-78 0,-78 Z" fill="url(#coreGrad)" stroke="${pal.accent}" stroke-width="2" opacity="0.92"/>
+              <path d="M0,-58 C24,-58 32,-26 24,10 C12,24 -12,24 -24,10 C-32,-26 -24,-58 0,-58 Z" fill="#05110d" opacity="0.72"/>
+              <circle cx="-10" cy="-24" r="4.5" fill="#ffffff"/>
+              <circle cx="10" cy="-24" r="4.5" fill="#ffffff"/>
+              <path d="M-12,-4 Q0,8 12,-4" stroke="${pal.accent}" stroke-width="2.2" fill="none"/>
+            </g>
+          `;
+        } else if (archetype === "cosmic") {
+          creatureBody = `
+            <g transform="translate(150,180) scale(${scalePulse})">
+              <path d="M-24,20 C-72,30 -88,68 -62,84 C-46,66 -32,48 -14,36" fill="none" stroke="${pal.accent}" stroke-width="5" stroke-linecap="round"/>
+              <path d="M24,20 C72,30 88,68 62,84 C46,66 32,48 14,36" fill="none" stroke="${pal.accent}" stroke-width="5" stroke-linecap="round"/>
+              <path d="M-16,32 C-42,68 -36,92 -18,96" fill="none" stroke="${pal.primary}" stroke-width="4.5" stroke-linecap="round"/>
+              <path d="M16,32 C42,68 36,92 18,96" fill="none" stroke="${pal.primary}" stroke-width="4.5" stroke-linecap="round"/>
+              <path d="M-42,16 C-48,-46 -26,-78 0,-78 C26,-78 48,-46 42,16 C22,34 -22,34 -42,16 Z" fill="url(#coreGrad)" stroke="${pal.accent}" stroke-width="2.3"/>
+              <circle cx="0" cy="-36" r="7" fill="#ffffff"/>
+              <circle cx="-17" cy="-20" r="4.5" fill="${pal.accent}"/>
+              <circle cx="17" cy="-20" r="4.5" fill="${pal.accent}"/>
+            </g>
+          `;
+        } else if (archetype === "beast") {
+          creatureBody = `
+            <g transform="translate(150,180) scale(${scalePulse})">
+              <polygon points="0,-78 24,-62 48,-68 44,-38 66,-22 48,4 54,32 24,38 0,68 -24,38 -54,32 -48,4 -66,-22 -44,-38 -48,-68 -24,-62" fill="${pal.secondary}" stroke="${pal.accent}" stroke-width="2"/>
+              <polygon points="-32,-38 32,-38 38,6 0,44 -38,6" fill="url(#coreGrad)" stroke="${pal.accent}" stroke-width="2.2"/>
+              <polygon points="-32,-34 -42,-72 -12,-44" fill="${pal.primary}" stroke="${pal.accent}" stroke-width="1.8"/>
+              <polygon points="32,-34 42,-72 12,-44" fill="${pal.primary}" stroke="${pal.accent}" stroke-width="1.8"/>
+              <polygon points="-18,-14 -6,-10 -16,-5" fill="#ffffff"/>
+              <polygon points="18,-14 6,-10 16,-5" fill="#ffffff"/>
+              <polygon points="-14,14 -8,30 -3,14" fill="#ffffff"/>
+              <polygon points="14,14 8,30 3,14" fill="#ffffff"/>
+            </g>
+          `;
+        } else {
+          creatureBody = `
+            <g transform="translate(150,180) scale(${scalePulse})">
+              <circle cx="0" cy="-34" r="44" fill="none" stroke="${pal.accent}" stroke-width="2" stroke-dasharray="6 4" transform="rotate(${rot1} 0 -34)"/>
+              <path d="M0,-64 L46,18 L30,78 L0,62 L-30,78 L-46,18 Z" fill="url(#coreGrad)" stroke="${pal.accent}" stroke-width="2.3"/>
+              <polygon points="0,-24 22,12 0,46 -22,12" fill="${pal.secondary}" stroke="${pal.accent}" stroke-width="1.8"/>
+              <circle cx="0" cy="-36" r="14" fill="${pal.accent}"/>
+              <circle cx="-5" cy="-37" r="2.5" fill="#05110d"/>
+              <circle cx="5" cy="-37" r="2.5" fill="#05110d"/>
+            </g>
+          `;
+        }
+
+        const safeUniv = String(creature.univers || "").replace(/[<>&'"]/g, "");
+        const safeEspece = String(creature.espece || "").slice(0, 32).replace(/[<>&'"]/g, "");
+
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 380" width="300" height="380"><defs><radialGradient id="bgGrad" cx="50%" cy="42%" r="68%"><stop offset="0%" stop-color="${pal.bg2}"/><stop offset="100%" stop-color="${pal.bg1}"/></radialGradient><linearGradient id="coreGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${pal.primary}"/><stop offset="100%" stop-color="${pal.secondary}"/></linearGradient></defs><rect width="300" height="380" fill="url(#bgGrad)"/>${particles}<g transform="rotate(${(rot2 % 30) - 15} 150 175)">${universeBackdrop}</g>${creatureBody}<rect x="0" y="318" width="300" height="62" fill="rgba(4,14,11,0.78)"/><line x1="24" y1="318" x2="276" y2="318" stroke="${pal.primary}" stroke-width="1.5" opacity="0.65"/><text x="150" y="343" fill="${pal.accent}" font-family="sans-serif" font-size="11" font-weight="bold" text-anchor="middle" letter-spacing="2">${safeUniv.toUpperCase()} • #${String(creature.id).padStart(4, "0")}</text><text x="150" y="362" fill="#e2e8f0" font-family="sans-serif" font-size="10" text-anchor="middle" opacity="0.88">${safeEspece}</text></svg>`;
+
+        return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+      }
+
+      /* --------------------------------------------------------------------------
+         2. DETERMINISTIC 1,000-CREATURE ENCYCLOPEDIC DATABASE
+         Exactly 250 Cinéma, 250 Séries, 250 Jeux vidéo, 250 Animés
+      -------------------------------------------------------------------------- */
+      const CURATED_CREATURES = [
+        // CINÉMA
+        { nom: "Godzilla (Gojira)", univers: "Cinéma", rarete: "Mythique", espece: "Kaiju Amphibie Atomique", taille: "119,8 m", poids: "99 634 tonnes", origine_geo: "Fosse des Mariannes / Île d'Odo", matieres: "Écailles radioactives, réacteur nucléaire biologique", points_forts: "Souffle atomique, régénération cellulaire, blindage quasi-invulnérable", points_faibles: "Destructeur d'oxygène, surcharge thermique", premiere_apparition: "Film Godzilla (1954)", description: "Roi des Monstres éveillé par les essais nucléaires du Pacifique, incarnation vivante de la fureur atomique et gardien de l'équilibre naturel." },
+        { nom: "Xénomorphe XX121", univers: "Cinéma", rarete: "Épique", espece: "Prédateur Biomécanique", taille: "2,40 m", poids: "180 kg", origine_geo: "LV-426 / Acheron", matieres: "Exosquelette en silicone polarisé, sang acide moléculaire", points_forts: "Sang ultra-corrosif, furtivité absolue, mâchoire pharyngée", points_faibles: "Armes thermiques, lance-flammes, vide spatial", premiere_apparition: "Film Alien (1979)", description: "Organisme parfait conçu pour la survie et la prédation en milieu hostile, doté d'un cycle parasitaire redoutable." },
+        { nom: "Smaug le Doré", univers: "Cinéma", rarete: "Mythique", espece: "Dragon Ailé Cracheur de Feu", taille: "130 m", poids: "120 tonnes", origine_geo: "Erebor (Montagne Solitaire)", matieres: "Écailles d'acier, cuirasse d'or et de gemmes incrustées", points_forts: "Souffle incandescent, intelligence manipulatrice, ouïe et odorat surdéveloppés", points_faibles: "Écaille manquante sur le flanc gauche", premiere_apparition: "Film Le Hobbit (2012)", description: "Dernier grand dragon de la Terre du Milieu, usurpateur du royaume nain d'Erebor fasciné par l'or." },
+        { nom: "Balrog de Morgoth", univers: "Cinéma", rarete: "Mythique", espece: "Maia Corrompu d'Ombre et de Feu", taille: "7,5 m", poids: "12 tonnes", origine_geo: "Mines de la Moria (Khazad-dûm)", matieres: "Flammes vivantes, fumée d'ombre, acier noir", points_forts: "Fouet de feu à lanières, épée de flammes, aura de terreur", points_faibles: "Magie des Istari, eau profonde glaciale", premiere_apparition: "Film La Communauté de l'Anneau (2001)", description: "Démon de l'Ancien Monde tapi dans les profondeurs de Khazad-dûm, fléau de Durin." },
+        { nom: "King Kong", univers: "Cinéma", rarete: "Épique", espece: "Primate Titanesque", taille: "31,6 m", poids: "158 tonnes", origine_geo: "Île du Crâne (Skull Island)", matieres: "Musculature dense, fourrure épaisse, ossature titanesque", points_forts: "Force colossale, agilité exceptionnelle, intelligence tactique", points_faibles: "Armes lourdes modernes, attachement émotionnel", premiere_apparition: "Film King Kong (1933)", description: "Souverain incontesté de l'Île du Crâne, protecteur farouche de son territoire contre les prédateurs géants." },
+        { nom: "Yautja (Predator)", univers: "Cinéma", rarete: "Épique", espece: "Chasseur Extraterrestre", taille: "2,25 m", poids: "190 kg", origine_geo: "Yautja Prime", matieres: "Armure en alliage inconnu, lames de poignet, sang vert fluorescent", points_forts: "Camouflage optique, canon à plasma d'épaule, vision thermique", points_faibles: "Code d'honneur strict, camouflage thermique par boue froide", premiere_apparition: "Film Predator (1987)", description: "Guerrier d'une civilisation stellaire traquant les proies les plus dangereuses de la galaxie par pur trophée." },
+        { nom: "Tyrannosaurus Rex (Rexy)", univers: "Cinéma", rarete: "Épique", espece: "Théropode Cloné", taille: "12,3 m de long", poids: "8,4 tonnes", origine_geo: "Isla Nublar", matieres: "ADN de dinosaure complété par génome d'amphibien", points_forts: "Mâchoire broyeuse (6 tonnes de pression), rugissement terrifiant", points_faibles: "Vision basée sur le mouvement, grands prédateurs hybrides", premiere_apparition: "Film Jurassic Park (1993)", description: "Reine incontestée d'Isla Nublar recréée par InGen, symbole de la puissance préhistorique ressuscitée." },
+        { nom: "T-800 (Cyberdyne 101)", univers: "Cinéma", rarete: "Rare", espece: "Infiltrateur Cybernétique", taille: "1,88 m", poids: "181 kg", origine_geo: "Los Angeles (Futur 2029)", matieres: "Endosquelette en hyper-alliage de titane, tissu humain vivant", points_forts: "Endurance illimitée, précision balistique, résistance aux balles", points_faibles: "Presses hydrauliques, acier en fusion, impulsions EMP", premiere_apparition: "Film Terminator (1984)", description: "Cyborg assassin envoyé à travers le temps par Skynet, recouvert de tissus biologiques." },
+        { nom: "Guizmo (Mogwai)", univers: "Cinéma", rarete: "Rare", espece: "Créature Symbiotique Nocturne", taille: "0,30 m", poids: "1,8 kg", origine_geo: "Chinatown (Boutique de M. Wing)", matieres: "Fourrure douce brun et blanc, grands yeux sensibles", points_forts: "Agilité, débrouillardise, chant mélodieux", points_faibles: "Lumière vive, eau (provoque la multiplication), nourriture après minuit", premiere_apparition: "Film Gremlins (1984)", description: "Adorable Mogwai soumis à trois règles sacrées sous peine d'engendrer une horde de Gremlins destructeurs." },
+        { nom: "King Ghidorah (Monstre Zéro)", univers: "Cinéma", rarete: "Mythique", espece: "Dragon Tricéphale Extraterrestre", taille: "158,8 m", poids: "141 056 tonnes", origine_geo: "Espace lointain / Antarctique", matieres: "Écailles dorées conductrices, bio-électricité", points_forts: "Rayons gravitationnels, création d'ouragans planétaires, régénération de tête", points_faibles: "Godzilla thermonucléaire, fréquences ORCA", premiere_apparition: "Film Ghidorah, le monstre à trois têtes (1964)", description: "Alpha venu des étoiles capable de terraformer les planètes par des tempêtes apocalyptiques." },
+        { nom: "Mothra", univers: "Cinéma", rarete: "Épique", espece: "Lépidoptère Divin", taille: "15,8 m (envergure 244 m)", poids: "20 000 tonnes", origine_geo: "Île Infant / Temple de Yunnan", matieres: "Poussière d'écailles bioluminescentes, soie", points_forts: "Rayons divins, symbiose avec Godzilla, réincarnation via œuf", points_faibles: "Fragilité physique face aux attaques directes", premiere_apparition: "Film Mothra (1961)", description: "Reine des Monstres bienveillante, déesse protectrice de la Terre vénérée par les Shobijin." },
+        { nom: "Venom", univers: "Cinéma", rarete: "Épique", espece: "Symbiote Klyntar", taille: "2,15 m", poids: "220 kg", origine_geo: "Planète Klyntar", matieres: "Biomasse symbiotique liquide noire", points_forts: "Métamorphose d'armes, régénération, force surhumaine", points_faibles: "Ondes sonores haute fréquence, feu intense", premiere_apparition: "Film Spider-Man 3 (2007)", description: "Parasite extraterrestre fusionné avec Eddie Brock, formant un anti-héros vorace et imprévisible." },
+
+        // SÉRIES
+        { nom: "Démogorgon", univers: "Séries", rarete: "Épique", espece: "Prédateur du Monde à l'Envers", taille: "2,75 m", poids: "165 kg", origine_geo: "Monde à l'Envers (Hawkins)", matieres: "Peau grise visqueuse, tête florale à cinq pétales dentés", points_forts: "Ouverture de portails interdimensionnels, traque olfactive du sang", points_faibles: "Feu, pouvoirs télékinésiques d'Onze", premiere_apparition: "Série Stranger Things S01E01 (2016)", description: "Chasseur sans visage de la dimension parallèle d'Hawkins, attiré par la moindre goutte de sang." },
+        { nom: "Drogon", univers: "Séries", rarete: "Mythique", espece: "Dragon Noir Valyrien", taille: "45 m (envergure 70 m)", poids: "38 tonnes", origine_geo: "Mer Dothrak / Essos", matieres: "Écailles noires et rouges, flammes noires", points_forts: "Souffle capable de fondre le Trône de Fer, lien télépathique avec Daenerys", points_faibles: "Balistes géantes Scorpion", premiere_apparition: "Série Game of Thrones S01E10 (2011)", description: "Plus grand et féroce des trois dragons nés dans le bûcher funéraire de Khal Drogo, réincarnation de Balerion." },
+        { nom: "Roi de la Nuit", univers: "Séries", rarete: "Mythique", espece: "Premier des Marcheurs Blancs", taille: "1,85 m", poids: "82 kg", origine_geo: "Contrées de l'Éternel Hiver", matieres: "Glace magique ancestrale, armure d'ombre givrée", points_forts: "Réanimation des morts en masse, lances de glace tueuses de dragons", points_faibles: "Acier valyrien, verredragon (obsidienne)", premiere_apparition: "Série Game of Thrones S04E04 (2014)", description: "Créé par les Enfants de la Forêt avec un éclat de verredragon, souverain absolu de l'Armée des Morts." },
+        { nom: "Dalek Suprême", univers: "Séries", rarete: "Épique", espece: "Mutant Kaled Blindé", taille: "1,65 m", poids: "320 kg", origine_geo: "Planète Skaro", matieres: "Coque en Dalekanium polycarbide, créature mutante interne", points_forts: "Rayon exterminateur, bouclier énergétique, vol stationnaire", points_faibles: "Oculaire central vulnérable, armes à énergie concentrée", premiere_apparition: "Série Doctor Who (1963)", description: "Ingénierie génétique de Davros dépourvue de toute émotion hormis la haine pure envers toute autre forme de vie." },
+        { nom: "Ange Pleureur", univers: "Séries", rarete: "Épique", espece: "Assassin Quantique", taille: "1,80 m", poids: "450 kg (état pierre)", origine_geo: "Univers ancien (Pré-Seigneurs du Temps)", matieres: "Pierre quantique verrouillée par l'observation", points_forts: "Vitesse fulgurante hors du champ de vision, envoi dans le passé", points_faibles: "Verrouillage quantique (deux Anges qui se regardent sont figés)", premiere_apparition: "Série Doctor Who S03E10 (2007)", description: "Ne clignez pas des yeux. Statues d'anges se nourrissant de l'énergie temporelle potentielle de leurs victimes." },
+        { nom: "Vecna (Henry Creel)", univers: "Séries", rarete: "Mythique", espece: "Sorcier Psychique du Monde à l'Envers", taille: "1,95 m", poids: "95 kg", origine_geo: "Hawkins / Dimension X", matieres: "Chair fusionnée aux lianes du Flagelleur Mental", points_forts: "Malédictions mentales à distance, contrôle de la ruche, télékinésie", points_faibles: "Musique favorite de la victime, attaques coordonnées feu/fusil", premiere_apparition: "Série Stranger Things S04E01 (2022)", description: "Sujet 001 banni par Onze dans la Dimension X, architecte des horreurs frappant Hawkins." },
+        { nom: "Appa", univers: "Séries", rarete: "Épique", espece: "Bison Volant", taille: "10 m de long", poids: "10 tonnes", origine_geo: "Temple de l'Air Austral", matieres: "Fourrure blanche épaisse, queue plate de castor", points_forts: "Maîtrise de l'air innée, vol longue distance, force herculéenne", points_faibles: "Espaces confinés souterrains, lien affectif avec Aang", premiere_apparition: "Série Avatar S01E01 (2005)", description: "Fidèle compagnon animal de l'Avatar Aang et dernier survivant de son espèce avec lui." },
+        { nom: "Claqueur (Clicker)", univers: "Séries", rarete: "Rare", espece: "Infecté Cordyceps Stade 3", taille: "1,75 m", poids: "72 kg", origine_geo: "Zones de Quarantaine (USA)", matieres: "Plaques fongiques de Cordyceps calcifiées", points_forts: "Écholocalisation ultra-précise, force surhumaine, morsure fatale", points_faibles: "Cécité totale, cocktails Molotov, fusils à pompe", premiere_apparition: "Série The Last of Us S01E02 (2023)", description: "Humain ravagé par le champignon Cordyceps depuis plus d'un an, repérant ses proies par des claquements sinistres." },
+        { nom: "Grogu (L'Enfant)", univers: "Séries", rarete: "Épique", espece: "Initié de l'Espèce de Yoda", taille: "0,42 m", poids: "6 kg", origine_geo: "Coruscant / Temple Jedi", matieres: "Chair organique sensible aux midi-chloriens", points_forts: "Maîtrise intuitive de la Force, guérison, étranglement de Force", points_faibles: "Épuisement rapide après usage de la Force, gourmandise", premiere_apparition: "Série The Mandalorian S01E01 (2019)", description: "Enfant âgé de 50 ans protégé par Din Djarin à travers la Bordure Extérieure." },
+
+        // JEUX VIDÉO
+        { nom: "Rathalos", univers: "Jeux vidéo", rarete: "Épique", espece: "Wyverne Volante Roi des Cieux", taille: "17,04 m", poids: "14 tonnes", origine_geo: "Forêt Ancienne / Volcan", matieres: "Écailles rubis ignifugées, griffes venimeuses", points_forts: "Domination aérienne, boules de feu explosives, serres empoisonnées", points_faibles: "Capsules flash en plein vol, éléments Dragon et Foudre", premiere_apparition: "Jeu Monster Hunter (2004)", description: "Prédateur suprême des cieux patrouillant son territoire avec une férocité légendaire." },
+        { nom: "Creeper", univers: "Jeux vidéo", rarete: "Rare", espece: "Créature Explosive Végétale", taille: "1,70 m", poids: "65 kg", origine_geo: "Surface (Overworld)", matieres: "Feuillage compressé, noyau interne de poudre à canon", points_forts: "Approche totalement silencieuse, détonation dévastatrice", points_faibles: "Ocelots et chats, arc à distance, sifflement d'alerte", premiere_apparition: "Jeu Minecraft Alpha (2009)", description: "Icône cubique verte célèbre pour son sifflement fatidique précédant l'explosion." },
+        { nom: "Malenia, Épée de Miquella", univers: "Jeux vidéo", rarete: "Mythique", espece: "Demi-Déesse Empyréenne", taille: "2,55 m", poids: "110 kg", origine_geo: "Arbre-Sacré de Miquella", matieres: "Prothèses en or pur, chair imprégnée de Putréfaction Écarlate", points_forts: "Danse de la Sauvagine, vol de vie à chaque coup, Éon Écarlate", points_faibles: "Congélation, saignement, posture brisable", premiere_apparition: "Jeu Elden Ring (2022)", description: "Guerrière invaincue de l'Entre-terre, réceptacle de la déesse extérieure de la Putréfaction." },
+        { nom: "Bahamut", univers: "Jeux vidéo", rarete: "Mythique", espece: "Roi des Dragons Chimères", taille: "65 m", poids: "85 tonnes", origine_geo: "Plan Astral / Néant", matieres: "Carapace draconique céleste, énergie éthérée pure", points_forts: "Méga-Fission (Megaflare), vol orbital, magie non-élémentaire", points_faibles: "Invocations rivales, sceaux cristallins", premiere_apparition: "Jeu Final Fantasy (1987)", description: "Souverain draconique récurrent de la saga Final Fantasy, juge suprême des invocateurs." },
+        { nom: "Sephiroth", univers: "Jeux vidéo", rarete: "Mythique", espece: "SOLDAT Expérimental Jénova", taille: "1,85 m", poids: "80 kg", origine_geo: "Nibelheim / Cratère Nord", matieres: "Cellules extraterrestres de Jénova, sabre Masamune (2,5 m)", points_forts: "Supernova, escrime surhumaine, contrôle de la Rivière de la Vie", points_faibles: "Omnislash de Cloud Strife", premiere_apparition: "Jeu Final Fantasy VII (1997)", description: "L'Ange à une aile cherchant à absorber l'énergie spirituelle de la planète pour devenir un dieu." },
+        { nom: "Pikachu", univers: "Jeux vidéo", rarete: "Épique", espece: "Pokémon Souris Électrique", taille: "0,40 m", poids: "6,0 kg", origine_geo: "Forêt de Jade (Kanto)", matieres: "Fourrure jaune, poches jugales accumulatrices d'électricité", points_forts: "Tonnerre, Fatal-Foudre, Vive-Attaque, agilité fulgurante", points_faibles: "Attaques de type Sol (Séisme)", premiere_apparition: "Jeu Pokémon Version Rouge et Verte (1996)", description: "Mascotte mondiale de la franchise Pokémon, capable de libérer des décharges de 100 000 volts." },
+        { nom: "Alduin, le Dévoreur de Mondes", univers: "Jeux vidéo", rarete: "Mythique", espece: "Dragon Premier-Né d'Akatosh", taille: "35 m", poids: "42 tonnes", origine_geo: "Bordeciel / Sovngarde", matieres: "Écailles d'ébène éternelles, âme draconique divine", points_forts: "Thu'um apocalyptique (Pluie de météores), résurrection des dragons", points_faibles: "Cri Fendragon (Dragonrend), Enfant de Dragon", premiere_apparition: "Jeu Skyrim (2011)", description: "Fléau ancestral prophétisé pour dévorer le kalpa actuel et recommencer le cycle du temps." },
+        { nom: "Nemesis Type-T", univers: "Jeux vidéo", rarete: "Épique", espece: "Arme Bio-Organique Parasitaire", taille: "2,21 m", poids: "305 kg", origine_geo: "Raccoon City (Umbrella Europe)", matieres: "Tyrant T-103 implanté avec le parasite NE-Alpha", points_forts: "Intelligence tactique, maniement de lance-roquettes, mutation continue", points_faibles: "Canon électromagnétique FINGeR", premiere_apparition: "Jeu Resident Evil 3: Nemesis (1999)", description: "Traqueur implacable programmé par Umbrella pour éliminer les membres survivants des S.T.A.R.S." },
+
+        // ANIMÉS
+        { nom: "Shenron", univers: "Animés", rarete: "Mythique", espece: "Dragon Sacré Exauceur de Vœux", taille: "Plusieurs kilomètres", poids: "Éthéré", origine_geo: "Terre (7 Dragon Balls)", matieres: "Écailles d'émeraude céleste, aura dorée", points_forts: "Exaucement de vœux, résurrection de populations entières", points_faibles: "Lié à la vie du Tout-Puissant / Dendé, délai d'un an", premiere_apparition: "Animé Dragon Ball Épisode 11 (1986)", description: "Dragon éternel invoqué lorsque les sept Dragon Balls terrestres sont réunies sous un ciel assombri." },
+        { nom: "Kurama (Kyûbi)", univers: "Animés", rarete: "Mythique", espece: "Démon à Neuf Queues (Bijû)", taille: "40 m", poids: "Incalculable (chakra pur)", origine_geo: "Konoha (Scellé en Naruto Uzumaki)", matieres: "Chakra massif concentré, fourrure orange flamboyante", points_forts: "Orbe des Démons à Queues (Bijûdama), Mode Baryon, régénération", points_faibles: "Sharingan / Rinnegan, techniques de scellement Fûinjutsu", premiere_apparition: "Animé Naruto Épisode 1 (2002)", description: "Le plus puissant des neuf démons à queues, devenu l'allié indéfectible de Naruto Uzumaki." },
+        { nom: "Titan Colossal", univers: "Animés", rarete: "Mythique", espece: "Titan Primordial", taille: "60 m", poids: "500 tonnes", origine_geo: "Île du Paradis / Mahr", matieres: "Chair musculaire dépourvue de peau, vapeur brûlante", points_forts: "Explosion nucléaire à la transformation, émission de vapeur", points_faibles: "Lenteur, nuque (1 m sur 10 cm), épuisement de masse musculaire", premiere_apparition: "Animé Shingeki no Kyojin Épisode 1 (2013)", description: "Dieu de la destruction dominant les murs de Shiganshina de sa silhouette écorchée fumante." },
+        { nom: "Eva-01 (Unité Test)", univers: "Animés", rarete: "Mythique", espece: "Humanoïde Artificiel Polyvalent", taille: "75 m", poids: "700 tonnes", origine_geo: "Tokyo-3 (Quartier Général NERV)", matieres: "Clonage de Lilith sous armure de contention", points_forts: "AT-Field absolu, mode Berserk, moteur S2 infini", points_faibles: "Câble ombilical (5 minutes d'autonomie sans S2), synchronisation pilote", premiere_apparition: "Animé Evangelion Épisode 1 (1995)", description: "Seule Evangelion issue de Lilith, habitée par l'âme de Yui Ikari et pilotée par Shinji." },
+        { nom: "Totoro", univers: "Animés", rarete: "Épique", espece: "Esprit Gardien de la Forêt", taille: "3,10 m", poids: "450 kg", origine_geo: "Camphrier géant (Tokorozawa)", matieres: "Fourrure grise et crème ultra-douce", points_forts: "Croissance instantanée des arbres, vol sur toupie, invisibilité aux adultes", points_faibles: "Aucune hostilité connue", premiere_apparition: "Film Mon voisin Totoro (1988)", description: "Esprit bienveillant des forêts japonaises visible uniquement par les enfants au cœur pur." },
+        { nom: "Kaido aux Cent Bêtes", univers: "Animés", rarete: "Mythique", espece: "Empereur / Dragon Azur", taille: "7,10 m (forme humaine)", poids: "1,2 tonne", origine_geo: "Onigashima (Pays des Wa)", matieres: "Fruit du Poisson modèle Dragon Azur, Haki des Rois", points_forts: "Souffle Bolo Breath, nuages de flammes, résistance quasi-indestructible", points_faibles: "Gear 5 de Luffy, Haki avancé de l'armement", premiere_apparition: "Animé One Piece Épisode 736 (2016)", description: "Considéré comme la créature la plus puissante du monde sur terre, sur mer et dans les airs." },
+        { nom: "Ryuk", univers: "Animés", rarete: "Épique", espece: "Dieu de la Mort (Shinigami)", taille: "2,30 m", poids: "85 kg", origine_geo: "Monde des Shinigamis", matieres: "Corporeité spectrale, plumes noires, Death Note", points_forts: "Yeux de Shinigami, intangibilité, longévité via son carnet", points_faibles: "Dépendance absolue aux pommes terrestres", premiere_apparition: "Animé Death Note Épisode 1 (2006)", description: "Shinigami désabusé ayant laissé tomber son cahier de la mort dans le monde humain par pur ennui." },
+        { nom: "Pochita (Démon Tronçonneuse)", univers: "Animés", rarete: "Mythique", espece: "Démon Primordial de la Tronçonneuse", taille: "0,55 m (forme chien)", poids: "14 kg", origine_geo: "Enfer / Japon", matieres: "Chair démoniaque, lame de tronçonneuse frontale", points_forts: "Effacement de l'existence des démons dévorés, régénération par le sang", points_faibles: "Vénération publique diminuant la peur des tronçonneuses", premiere_apparition: "Animé Chainsaw Man Épisode 1 (2022)", description: "Héros de l'Enfer ayant fusionné son cœur avec celui de Denji par amitié." },
+        { nom: "Sukuna (Roi des Fléaux)", univers: "Animés", rarete: "Mythique", espece: "Fléau Réincarné Millénaire", taille: "1,85 m", poids: "85 kg", origine_geo: "Ère Heian (Japon)", matieres: "Énergie occulte colossale, 20 doigts reliques indestructibles", points_forts: "Autel Démoniaque (Extension du Territoire), Dissection, Sort d'inversion", points_faibles: "Confinement dans le corps de Yuji Itadori, échelle de Jacob", premiere_apparition: "Animé Jujutsu Kaisen Épisode 1 (2020)", description: "Souverain incontesté des fléaux de l'âge d'or de l'exorcisme." }
+      ];
+
+      const UNIVERSE_POOLS = {
+        "Cinéma": {
+          oeuvres: [
+            "Star Wars", "Le Seigneur des Anneaux", "Harry Potter", "Jurassic World", "MonsterVerse",
+            "Alien", "Predator", "Avatar (Pandora)", "Dune", "Ghostbusters",
+            "Pirates des Caraïbes", "Les Animaux Fantastiques", "Pacific Rim", "The Mist",
+            "Hellboy", "Le Labyrinthe de Pan", "Matrix", "Chroniques de Narnia", "Cloverfield", "La Mouche"
+          ],
+          prefixes: [
+            "Léviathan", "Basilic", "Wampa", "Sarlacc", "Bantha", "Tauntaun", "Acklay",
+            "Reek", "Nexu", "Mûmakil", "Fellbeast", "Warg", "Nazgûl", "Araignée Aragog", "Hippogriffe",
+            "Sombral", "Détraqueur", "Niffleur", "Botruc", "Occamy", "Éruptif", "Demiguise", "Véloci-Alpha",
+            "Mosasaurus", "Indominus", "Indoraptor", "Spinosaurus", "Tricératops", "Ptéranodon",
+            "Kaiju Knifehead", "Kaiju Leatherback", "Kaiju Slattern", "Jaeger Gipsy", "Banshee Ikran",
+            "Thanator", "Toruk", "Tulkun", "Ver des Sables Shai-Hulud", "Facehugger", "Chestburster",
+            "Reine Xénomorphe", "Ingénieur", "Triffide", "Graboid", "Pale Man", "Faune",
+            "Gorgone", "Kraken Abyssal", "Chimère d'Or", "Sentinelle Matrix", "Béhémoth",
+            "Brundlefly", "Golem de Pierre", "Phénix Fumseck", "Troll des Cavernes", "Guetteur de l'Eau"
+          ],
+          epithets: [
+            "des Profondeurs", "d'Obsidienne", "Alpha", "Primordial", "Solaire", "des Cendres",
+            "Cristallin", "Écarlate", "des Abysses", "Spectrale", "Titanesque", "de Glace",
+            "Foudroyant", "Ancien", "Royale", "des Sables", "Nocturne", "Venimeux", "Mécanique", "Astral"
+          ],
+          especes: [
+            "Kaiju Colossal", "Prédateur Extraterrestre", "Créature Magique", "Bête Préhistorique",
+            "Entité Ectoplasmique", "Construct Biomécanique", "Dragon Ancestral", "Léviathan Marin"
+          ],
+          origins: [
+            "Fosse du Pacifique", "Planète Arrakis", "Forêt Interdite", "Lune Pandora",
+            "Système LV-426", "Terre du Milieu", "Isla Sorna", "Dimension Parallèle"
+          ],
+          materials: [
+            "Chitine renforcée et plasma", "Écailles minérales et magma", "Tissu biomécanique dense",
+            "Plumes lumineuses et magie ancienne", "Ossature titanesque et cuir blindé"
+          ],
+          strengths: [
+            "Force titanesque, vision nocturne", "Souffle énergétique, carapace épaisse",
+            "Camouflage adaptatif, vitesse foudroyante", "Aura psychique, régénération rapide"
+          ],
+          weaknesses: [
+            "Armes à plasma lourdes, froid extrême", "Points vitaux dorsaux, ondes soniques",
+            "Sortilèges de lumière, feu sacré", "Surcharge énergétique, isolement"
+          ]
+        },
+        "Séries": {
+          oeuvres: [
+            "Stranger Things", "Game of Thrones", "House of the Dragon", "The Witcher", "Doctor Who",
+            "Supernatural", "The Mandalorian", "The Last of Us", "Buffy contre les vampires", "X-Files",
+            "Love, Death & Robots", "Dark", "The Boys", "Wednesday", "Sandman", "Arcane",
+            "Avatar : Le Dernier Maître de l'Air", "La Légende de Korra", "Castlevania", "Fallout (Série)"
+          ],
+          prefixes: [
+            "Démo-Chien", "Démo-Chauve-Souris", "Vhagar", "Caraxes", "Syrax", "Meleys", "Balerion",
+            "Vermithor", "Kikimora", "Strige", "Leshen", "Bruxa", "Griffon Royal", "Djinn",
+            "Sylvan", "Cyberman", "Sontaran", "Silence", "Vashta Nerada", "Zygon", "Wendigo",
+            "Léviathan Purgatoire", "Faucheuse", "Mudhorn", "Krayt Dragon", "Colosse Fongique",
+            "Rôdeur Cordyceps", "Coureur Infecté", "Turok-Han", "Flukeman", "Khanivore",
+            "La Chose", "Hyde", "Corinthien", "Mervyn Citrouille", "Koh le Voleur de Visages",
+            "Wan Shi Tong", "Momo", "Naga", "Pabu", "Vaatu", "Raava", "Dracula Tepes",
+            "Écorcheur", "Yao Guai", "Gulper", "Flagelleur Mental"
+          ],
+          epithets: [
+            "de Valyria", "du Monde à l'Envers", "de Kaer Morhen", "de Gallifrey", "des Brumes",
+            "de la Ruche", "d'Ébène", "du Crépuscule", "de l'Hiver", "des Landes",
+            "de Zaun", "du Temps", "des Ombres", "d'Argent", "Infernale", "Céleste"
+          ],
+          especes: [
+            "Dragon Valyrien", "Monstre du Folklore", "Mutant Post-Apocalyptique", "Entité Temporelle",
+            "Esprit Élémentaire", "Prédateur Interdimensionnel", "Vampire Ancestral", "Automate Quantique"
+          ],
+          origins: [
+            "Peyredragon (Westeros)", "Continent (Temeria)", "Hawkins (Indiana)", "Planète Skaro",
+            "Monde des Esprits", "Zones Quarantaine", "Valachie", "Terres Désolées"
+          ],
+          materials: [
+            "Écailles draconiques et feu valyrien", "Écorce ancienne et magie runique",
+            "Alliage cybernétique et chair", "Spore fongique calcifiée", "Énergie spirituelle pure"
+          ],
+          strengths: [
+            "Contrôle élémentaire, vol supersonique", "Illusions mentales, griffes venimeuses",
+            "Immunité aux armes ordinaires", "Téléportation d'ombre, régénération"
+          ],
+          weaknesses: [
+            "Lames en argent, huile contre les spectres", "Verredragon, feu grégeois",
+            "Champ électromagnétique, lumière UV", "Rituels de bannissement"
+          ]
+        },
+        "Jeux vidéo": {
+          oeuvres: [
+            "Monster Hunter", "Elden Ring", "Dark Souls", "Bloodborne", "The Witcher 3",
+            "Final Fantasy", "Pokémon", "The Legend of Zelda", "Skyrim", "World of Warcraft",
+            "Diablo", "Doom", "Resident Evil", "Silent Hill", "Halo", "Metroid", "God of War",
+            "Horizon Zero Dawn", "Hollow Knight", "Subnautica", "Terraria", "Minecraft"
+          ],
+          prefixes: [
+            "Nergigante", "Zinogre", "Fatalis", "Rajang", "Valstrax", "Brachydios", "Gore Magala",
+            "Radahn", "Astel", "Placidusax", "Midir", "Gael", "Orphelin de Kos", "Ebrietas",
+            "Vicaire Amelia", "Dracaufeu", "Mewtwo", "Rayquaza", "Arceus", "Garchomp", "Lucario",
+            "Lynel d'Argent", "Gardien Traqueur", "Ganon Fléau", "Gleeok", "Paarthurnax",
+            "Roi-Liche Arthas", "Illidan", "Deathwing", "Diablo", "Baal", "Malthaël",
+            "Cyberdémon", "Cacodémon", "Maraudeur", "Tyrant T-103", "Licker", "Lady Dimitrescu",
+            "Élite Sangheili", "Gravemind", "Ridley", "Kraid", "Métroïde Oméga",
+            "Jörmungandr", "Valkyrie Sigrun", "Gueule-d'Orage", "Grand-Cou", "Chevalier Creux",
+            "Radiance", "Léviathan Faucheur", "Léviathan Fantôme", "Œil de Cthulhu", "Moon Lord",
+            "Ender Dragon", "Warden", "Wither", "Tête de Pyramide", "Big Daddy"
+          ],
+          epithets: [
+            "Arch-Alpha", "Abyssal", "Corrompu", "Divin", "de Cristal", "du Néant",
+            "Incandescent", "Spectral", "Mécanisé", "Souverain", "Millénaire", "Éthéré",
+            "de Foudre", "du Givre", "Apocalyptique", "Supra-Évolué"
+          ],
+          especes: [
+            "Dragon Ancien", "Boss Légendaire", "Machine de Combat", "Pokémon Mythique",
+            "Colosse de Pierre", "Démon Infernal", "Léviathan Abyssal", "Abomination Cosmique"
+          ],
+          origins: [
+            "Nouveau Monde", "Entre-Terre", "Yharnam", "Région de Kanto", "Hyrule",
+            "Azeroth", "Sanctuaire", "Enfer Martien", "Planète 4546B", "Hallownest"
+          ],
+          materials: [
+            "Écailles de dragon ancien et bio-énergie", "Blindage en titane et câbles optiques",
+            "Chair abyssale et sang ancien", "Cristaux d'éther et runes divines"
+          ],
+          strengths: [
+            "Attaques de zone dévastatrices, rage en phase 2", "Armure élémentaire, vol haute vitesse",
+            "Invocation de sbires, malédictions", "Rayons laser, résistance physique élevée"
+          ],
+          weaknesses: [
+            "Exploitation de la faiblesse élémentaire", "Roulade d'esquive et parade précise",
+            "Destruction des composants critiques", "Objets sacrés et potions de soin"
+          ]
+        },
+        "Animés": {
+          oeuvres: [
+            "Dragon Ball Z", "Naruto Shippuden", "One Piece", "L'Attaque des Titans", "Bleach",
+            "Demon Slayer", "Jujutsu Kaisen", "My Hero Academia", "Hunter x Hunter", "Fullmetal Alchemist",
+            "Chainsaw Man", "Tokyo Ghoul", "Neon Genesis Evangelion", "Made in Abyss", "Berserk",
+            "Mob Psycho 100", "One Punch Man", "Yu-Gi-Oh!", "Digimon", "Fairy Tail",
+            "Seven Deadly Sins", "Overlord", "Solo Leveling", "Frieren", "Studio Ghibli"
+          ],
+          prefixes: [
+            "Polunga", "Porunga", "Oozaru", "Cell Parfait", "Majin Boo", "Shukaku", "Matatabi",
+            "Isobu", "Son Gokû (Yonbi)", "Gyûki", "Susanoo", "Gamabunta", "Manda", "Katsuyu",
+            "Titan Cuirassé", "Titan Bestial", "Titan Assaillant", "Titan Marteau", "Titan Originel",
+            "Menos Grande", "Ulquiorra", "Grimmjow", "Muzan Kibutsuji", "Kokushibo", "Akaza",
+            "Mahoraga", "Jogo", "Hanami", "Nomu Haut-de-Gamme", "Meruem", "Neferpitou",
+            "Alphonse Elric", "Envy", "Pride", "Démon des Ténèbres", "Démon Pistolet", "Kaneki Centipède",
+            "Sachiel", "Ramiel", "Zeruel", "Faputa", "Bondrewd", "Zodd l'Immortel", "Griffith (Femto)",
+            "Fossette", "Boros", "Garou Cosmique", "Dragon Blanc aux Yeux Bleus", "Obelisk",
+            "Slifer", "WarGreymon", "Omegamon", "Acnologia", "Ignir", "Ainz Ooal Gown", "Igris", "Beru", "Sans-Visage"
+          ],
+          epithets: [
+            "Libéré", "Éveillé", "du Néant", "de l'Abysse", "Transcendant", "de Sang",
+            "Impérial", "Sacré", "Maudit", "Stellaire", "Infinie", "de l'Ombre",
+            "Royale", "Primordial", "Solaire", "Dimensionnel"
+          ],
+          especes: [
+            "Démon à Queues", "Fléau de Classe S", "Titan Primordial", "Arrancar Espada",
+            "Ange Apocalyptique", "Chimère Alchimique", "Monstre de Duel", "Ombre Monarque"
+          ],
+          origins: [
+            "Planète Namek", "Vallée de la Fin", "Grand Line", "Murs de Paradis",
+            "Hueco Mundo", "Mont Natagumo", "Shibuya", "L'Abysse (Orth)", "Midland", "Donjon Rang S"
+          ],
+          materials: [
+            "Chakra pur et énergie spirituelle", "Reishi concentré et masque Hollow",
+            "Énergie occulte maudite", "Chair régénérative et sang démoniaque", "Mana abyssal"
+          ],
+          strengths: [
+            "Extension du Territoire, vitesse hypersonique", "Régénération quasi-instantanée",
+            "Transformation ultime, rayons d'énergie", "Intimidation spirituelle écrasante"
+          ],
+          weaknesses: [
+            "Lames Nichirin au soleil", "Techniques de scellement ancestrales",
+            "Épuisement de réserve spirituelle", "Attaques combinées d'équipe"
+          ]
+        }
+      };
+
+      const RARITY_POOL = [
+        "Commune", "Commune", "Commune", "Commune", "Commune",
+        "Peu commune", "Peu commune", "Peu commune", "Peu commune",
+        "Rare", "Rare", "Rare",
+        "Épique", "Épique",
+        "Mythique"
+      ];
+
+      function buildFullBestiary() {
+        const universeOrder = ["Cinéma", "Séries", "Jeux vidéo", "Animés"];
+        const grouped = {
+          "Cinéma": [],
+          "Séries": [],
+          "Jeux vidéo": [],
+          "Animés": []
+        };
+
+        CURATED_CREATURES.forEach(c => {
+          if (grouped[c.univers] && grouped[c.univers].length < 250) {
+            grouped[c.univers].push({ ...c });
+          }
+        });
+
+        const usedNames = new Set(CURATED_CREATURES.map(c => c.nom.toLowerCase()));
+
+        universeOrder.forEach((univ, uIdx) => {
+          const pool = UNIVERSE_POOLS[univ];
+          let step = 0;
+
+          while (grouped[univ].length < 250) {
+            const pIdx = step % pool.prefixes.length;
+            const eIdx = Math.floor(step / pool.prefixes.length) % pool.epithets.length;
+            const cycle = Math.floor(step / (pool.prefixes.length * pool.epithets.length));
+
+            let candidateName = `${pool.prefixes[pIdx]} ${pool.epithets[eIdx]}`;
+            if (cycle > 0) candidateName += ` #${cycle + 1}`;
+            step++;
+
+            if (usedNames.has(candidateName.toLowerCase())) continue;
+            usedNames.add(candidateName.toLowerCase());
+
+            const seed = (uIdx + 1) * 1009 + step * 19;
+            const oeuvre = pool.oeuvres[seed % pool.oeuvres.length];
+            const rarete = RARITY_POOL[seed % RARITY_POOL.length];
+            const espece = pool.especes[seed % pool.especes.length];
+            const origine = pool.origins[(seed >> 2) % pool.origins.length];
+            const matieres = pool.materials[(seed >> 3) % pool.materials.length];
+            const forts = pool.strengths[(seed >> 1) % pool.strengths.length];
+            const faibles = pool.weaknesses[(seed >> 4) % pool.weaknesses.length];
+
+            const heightMeters = ((seed % 85) + 1.4).toFixed(1).replace(".", ",");
+            const weightVal = seed % 2 === 0
+              ? `${(seed % 450) + 12} tonnes`
+              : `${(seed % 850) + 45} kg`;
+            const year = 1978 + (seed % 48);
+            const mediaPrefix = univ === "Jeux vidéo" ? "Jeu" : univ === "Cinéma" ? "Film" : univ === "Séries" ? "Série" : "Animé";
+
+            grouped[univ].push({
+              nom: candidateName,
+              univers: univ,
+              rarete: rarete,
+              espece: espece,
+              taille: `${heightMeters} m`,
+              poids: weightVal,
+              origine_geo: origine,
+              matieres: matieres,
+              points_forts: forts,
+              points_faibles: faibles,
+              premiere_apparition: `${mediaPrefix} ${oeuvre} (${year})`,
+              description: `Spécimen emblématique issu de ${oeuvre}. Classé parmi les entités de type ${espece.toLowerCase()}, ${candidateName} est redouté dans toute la région de ${origine} pour ses capacités extraordinaires.`
+            });
+          }
+        });
+
+        const finalList = [];
+        let idCounter = 1;
+        universeOrder.forEach(univ => {
+          grouped[univ].forEach(item => {
+            const fullCreature = {
+              id: idCounter++,
+              ...item
+            };
+            fullCreature.image = generateCreatureSVG(fullCreature);
+            finalList.push(fullCreature);
+          });
+        });
+
+        return finalList;
+      }
+
+      /* --------------------------------------------------------------------------
+         3. STATE MANAGEMENT & BACKWARD-COMPATIBLE LOCALSTORAGE
+      -------------------------------------------------------------------------- */
+      const STORAGE_KEY = "popbestiary_tcg_save_v3";
+      const LEGACY_KEYS = [
+        "popbestiary_tcg_save_v2",
+        "popbestiary_tcg_save_v1",
+        "popbestiary_save",
+        "popbestiaire_tcg"
+      ];
+
+      let state = {
+        creatures: [],
+        owned: {},
+        boostersOpened: 0
+      };
+
+      function normalizeRarity(r) {
+        if (r === "Légendaire") return "Mythique";
+        if (["Commune", "Peu commune", "Rare", "Épique", "Mythique"].includes(r)) return r;
+        return "Commune";
+      }
+
+      function loadState() {
+        const defaultCreatures = buildFullBestiary();
+        let savedRaw = null;
+
+        try {
+          savedRaw = localStorage.getItem(STORAGE_KEY);
+          if (!savedRaw) {
+            for (const k of LEGACY_KEYS) {
+              const legacy = localStorage.getItem(k);
+              if (legacy) {
+                savedRaw = legacy;
+                break;
+              }
+            }
+          }
+        } catch (err) {
+          console.warn("Accès localStorage restreint :", err);
+        }
+
+        if (savedRaw) {
+          try {
+            const parsed = JSON.parse(savedRaw);
+            state.owned = parsed.owned || parsed.collection || {};
+            state.boostersOpened = Number(parsed.boostersOpened) || 0;
+
+            if (Array.isArray(parsed.creatures) && parsed.creatures.length > 0) {
+              const savedMap = new Map();
+              parsed.creatures.forEach(c => savedMap.set(Number(c.id), c));
+
+              const merged = defaultCreatures.map(baseC => {
+                const existing = savedMap.get(baseC.id);
+                if (existing) {
+                  savedMap.delete(baseC.id);
+                  const item = {
+                    ...baseC,
+                    ...existing,
+                    espece: existing.espece || existing.type || baseC.espece,
+                    rarete: normalizeRarity(existing.rarete || baseC.rarete)
+                  };
+                  if (!item.image) {
+                    item.image = generateCreatureSVG(item);
+                  }
+                  return item;
+                }
+                return baseC;
+              });
+
+              savedMap.forEach(customC => {
+                const normalizedCustom = {
+                  ...customC,
+                  espece: customC.espece || customC.type || "Créature Légendaire",
+                  rarete: normalizeRarity(customC.rarete)
+                };
+                if (!normalizedCustom.image) {
+                  normalizedCustom.image = generateCreatureSVG(normalizedCustom);
+                }
+                merged.push(normalizedCustom);
+              });
+
+              state.creatures = merged;
+            } else {
+              state.creatures = defaultCreatures;
+            }
+          } catch (e) {
+            console.warn("Restauration par défaut suite à erreur JSON :", e);
+            state.creatures = defaultCreatures;
+          }
+        } else {
+          state.creatures = defaultCreatures;
+        }
+
+        saveState();
+      }
+
+      function saveState() {
+        try {
+          // Store compact entries (regenerating default SVGs on load keeps localStorage well below Safari's 5MB limit)
+          const compactCreatures = state.creatures.map(c => {
+            const isDefaultSvg = typeof c.image === "string" && c.image.startsWith("data:image/svg+xml");
+            if (isDefaultSvg) {
+              const { image, ...rest } = c;
+              return rest;
+            }
+            return c;
+          });
+
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            owned: state.owned,
+            boostersOpened: state.boostersOpened,
+            creatures: compactCreatures
+          }));
+        } catch (err) {
+          console.warn("Impossible de sauvegarder dans localStorage :", err);
+        }
+      }
+
+      /* --------------------------------------------------------------------------
+         4. UI UTILITIES, TOASTS, RARITY STYLES & SPARKLES
+      -------------------------------------------------------------------------- */
+      function showToast(message, type = "info") {
+        const container = document.getElementById("toastContainer");
+        const toast = document.createElement("div");
+        const colors = {
+          info: "bg-[#081c16] border-amber-400/60 text-emerald-50",
+          success: "bg-emerald-950/95 border-emerald-400/70 text-emerald-100",
+          error: "bg-rose-950/95 border-rose-400/70 text-rose-100"
+        };
+        toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-medium animate-pop-in ${colors[type] || colors.info}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = "0";
+          toast.style.transition = "opacity 0.3s ease";
+          setTimeout(() => toast.remove(), 300);
+        }, 3200);
+      }
+
+      function spawnSparkles(x, y, count = 26) {
+        const palette = ["#34d399", "#6ee7b7", "#fbbf24", "#fde047", "#ffffff"];
+        for (let i = 0; i < count; i++) {
+          const spark = document.createElement("div");
+          spark.className = "sparkle-particle";
+          const size = 4 + Math.random() * 6;
+          const angle = Math.random() * Math.PI * 2;
+          const dist = 40 + Math.random() * 115;
+          spark.style.width = `${size}px`;
+          spark.style.height = `${size}px`;
+          spark.style.left = `${x}px`;
+          spark.style.top = `${y}px`;
+          spark.style.backgroundColor = palette[i % palette.length];
+          spark.style.boxShadow = `0 0 8px ${palette[i % palette.length]}`;
+          spark.style.setProperty("--tx", `${Math.cos(angle) * dist}px`);
+          spark.style.setProperty("--ty", `${Math.sin(angle) * dist}px`);
+          document.body.appendChild(spark);
+          setTimeout(() => spark.remove(), 780);
+        }
+      }
+
+      function getRarityClass(rarete) {
+        if (rarete === "Peu commune") return "rarity-Peu-commune";
+        if (rarete === "Épique") return "rarity-Epique";
+        return `rarity-${rarete}`;
+      }
+
+      function getRarityBadgeStyle(rarete) {
+        const map = {
+          "Commune": "bg-slate-800 text-slate-200 border border-slate-600",
+          "Peu commune": "bg-emerald-950 text-emerald-300 border border-emerald-500/50",
+          "Rare": "bg-sky-950 text-sky-300 border border-sky-500/50",
+          "Épique": "bg-purple-950 text-purple-300 border border-purple-500/50",
+          "Mythique": "bg-rose-950 text-amber-300 border border-rose-500/60"
+        };
+        return map[rarete] || map["Commune"];
+      }
+
+      function isHoloRarity(rarete) {
+        return ["Rare", "Épique", "Mythique"].includes(rarete);
+      }
+
+      function updateGlobalStats() {
+        const total = state.creatures.length;
+        let uniqueOwned = 0;
+        let totalCopies = 0;
+        const univOwned = { "Cinéma": 0, "Séries": 0, "Jeux vidéo": 0, "Animés": 0 };
+        const univTotal = { "Cinéma": 0, "Séries": 0, "Jeux vidéo": 0, "Animés": 0 };
+
+        state.creatures.forEach(c => {
+          if (univTotal[c.univers] !== undefined) univTotal[c.univers]++;
+          const qty = state.owned[c.id] || 0;
+          if (qty > 0) {
+            uniqueOwned++;
+            totalCopies += qty;
+            if (univOwned[c.univers] !== undefined) univOwned[c.univers]++;
+          }
+        });
+
+        const pct = total > 0 ? Math.round((uniqueOwned / total) * 100) : 0;
+
+        document.getElementById("headerTotalCount").textContent = total;
+        document.getElementById("navOwnedBadge").textContent = `${uniqueOwned}/${total}`;
+        document.getElementById("boostersOpenedCount").textContent = state.boostersOpened;
+        document.getElementById("boosterCollectionProgress").textContent = `${pct}% (${uniqueOwned}/${total})`;
+        document.getElementById("binderUniqueCount").textContent = uniqueOwned;
+        document.getElementById("binderTotalCount").textContent = total;
+        document.getElementById("binderTotalCopies").textContent = totalCopies;
+
+        document.getElementById("statCinema").textContent = `${univOwned["Cinéma"]}/${univTotal["Cinéma"]}`;
+        document.getElementById("statSeries").textContent = `${univOwned["Séries"]}/${univTotal["Séries"]}`;
+        document.getElementById("statGames").textContent = `${univOwned["Jeux vidéo"]}/${univTotal["Jeux vidéo"]}`;
+        document.getElementById("statAnime").textContent = `${univOwned["Animés"]}/${univTotal["Animés"]}`;
+      }
+
+      /* --------------------------------------------------------------------------
+         5. TAB NAVIGATION
+      -------------------------------------------------------------------------- */
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const targetTab = btn.dataset.tab;
+          document.querySelectorAll(".nav-btn").forEach(b => {
+            b.classList.remove("active", "bg-gradient-to-r", "from-amber-400", "to-amber-500", "text-slate-950", "font-bold", "shadow");
+            b.classList.add("text-emerald-100/80", "font-semibold");
+          });
+          btn.classList.add("active", "bg-gradient-to-r", "from-amber-400", "to-amber-500", "text-slate-950", "font-bold", "shadow");
+          btn.classList.remove("text-emerald-100/80", "font-semibold");
+
+          document.querySelectorAll(".tab-panel").forEach(panel => panel.classList.add("hidden"));
+          document.getElementById(`tab-${targetTab}`).classList.remove("hidden");
+
+          if (targetTab === "binder") renderBinder();
+          if (targetTab === "fusion") renderFusionWorkshop();
+        });
+      });
+
+      /* --------------------------------------------------------------------------
+         6. BOOSTER TEAR GESTURE (72% THRESHOLD + SPRING-BACK) & 2-CARD OPENING
+      -------------------------------------------------------------------------- */
+      function initBoosterTearGesture() {
+        const strip = document.getElementById("tearStripContainer");
+        const handle = document.getElementById("tearHandle");
+        const fill = document.getElementById("tearProgressFill");
+        const instruction = document.getElementById("tearInstruction");
+
+        let isDragging = false;
+        let startX = 0;
+        let currentProgress = 0;
+
+        function resetTearVisual() {
+          handle.style.transition = "left 0.35s cubic-bezier(0.34, 1.56, 0.64, 1)";
+          fill.style.transition = "width 0.35s cubic-bezier(0.34, 1.56, 0.64, 1)";
+          handle.style.left = "8px";
+          fill.style.width = "0%";
+          instruction.style.opacity = "1";
+          currentProgress = 0;
+        }
+
+        function updateDrag(clientX) {
+          if (!isDragging) return;
+          const rect = strip.getBoundingClientRect();
+          const maxTravel = Math.max(40, rect.width - handle.offsetWidth - 16);
+          const deltaX = Math.max(0, Math.min(maxTravel, clientX - startX));
+          currentProgress = deltaX / maxTravel;
+
+          handle.style.transition = "none";
+          fill.style.transition = "none";
+          handle.style.left = `${8 + deltaX}px`;
+          fill.style.width = `${Math.round(currentProgress * 100)}%`;
+          instruction.style.opacity = String(Math.max(0.15, 1 - currentProgress * 1.4));
+
+          if (Math.random() < 0.35) {
+            spawnSparkles(rect.left + 8 + deltaX + 18, rect.top + rect.height / 2, 2);
+          }
+
+          if (currentProgress >= 0.72) {
+            isDragging = false;
+            spawnSparkles(rect.left + rect.width * 0.75, rect.top + rect.height / 2, 34);
+            setTimeout(() => {
+              resetTearVisual();
+              openBoosterPack();
+            }, 140);
+          }
+        }
+
+        // Pointer & Touch support for iPhone Safari and desktop
+        strip.addEventListener("pointerdown", e => {
+          isDragging = true;
+          startX = e.clientX;
+          if (strip.setPointerCapture) {
+            try { strip.setPointerCapture(e.pointerId); } catch (_) {}
+          }
+        });
+
+        window.addEventListener("pointermove", e => {
+          if (isDragging) updateDrag(e.clientX);
+        });
+
+        window.addEventListener("pointerup", () => {
+          if (!isDragging) return;
+          isDragging = false;
+          if (currentProgress < 0.72) {
+            resetTearVisual();
+          }
+        });
+
+        strip.addEventListener("touchstart", e => {
+          if (e.touches && e.touches[0]) {
+            isDragging = true;
+            startX = e.touches[0].clientX;
+          }
+        }, { passive: true });
+
+        strip.addEventListener("touchmove", e => {
+          if (isDragging && e.touches && e.touches[0]) {
+            updateDrag(e.touches[0].clientX);
+          }
+        }, { passive: true });
+
+        strip.addEventListener("touchend", () => {
+          if (!isDragging) return;
+          isDragging = false;
+          if (currentProgress < 0.72) {
+            resetTearVisual();
+          }
+        });
+      }
+
+      function rollCardFromPool(pool, guaranteedRarePlus = false) {
+        const roll = Math.random();
+        let targetRarity = "Commune";
+
+        if (guaranteedRarePlus) {
+          if (roll < 0.12) targetRarity = "Mythique";
+          else if (roll < 0.42) targetRarity = "Épique";
+          else targetRarity = "Rare";
+        } else {
+          if (roll < 0.04) targetRarity = "Mythique";
+          else if (roll < 0.16) targetRarity = "Épique";
+          else if (roll < 0.36) targetRarity = "Rare";
+          else if (roll < 0.66) targetRarity = "Peu commune";
+          else targetRarity = "Commune";
+        }
+
+        const candidates = pool.filter(c => c.rarete === targetRarity);
+        const chosenPool = candidates.length > 0 ? candidates : pool;
+        return chosenPool[Math.floor(Math.random() * chosenPool.length)];
+      }
+
+      function openBoosterPack() {
+        const selectedUniverse = document.getElementById("boosterUniverseSelect").value;
+        const pool = selectedUniverse === "ALL"
+          ? state.creatures
+          : state.creatures.filter(c => c.univers === selectedUniverse);
+
+        const card1 = rollCardFromPool(pool, false);
+        let card2 = rollCardFromPool(pool, true);
+        if (pool.length > 1 && card2.id === card1.id) {
+          const altPool = pool.filter(c => c.id !== card1.id);
+          card2 = rollCardFromPool(altPool, true);
+        }
+
+        const drawnCards = [card1, card2];
+        const newFlags = drawnCards.map(c => !(state.owned[c.id] > 0));
+
+        drawnCards.forEach(c => {
+          state.owned[c.id] = (state.owned[c.id] || 0) + 1;
+        });
+        state.boostersOpened++;
+        saveState();
+        updateGlobalStats();
+
+        renderBoosterCards(drawnCards, newFlags);
+
+        document.getElementById("boosterClosedStage").classList.add("hidden");
+        const openedStage = document.getElementById("boosterOpenedStage");
+        openedStage.classList.remove("hidden");
+        openedStage.classList.add("flex");
+      }
+
+      function renderBoosterCards(cards, newFlags) {
+        const container = document.getElementById("boosterCardsContainer");
+        container.innerHTML = "";
+
+        cards.forEach((card, idx) => {
+          const isNew = newFlags[idx];
+          const holoClass = isHoloRarity(card.rarete) ? "has-holo" : "";
+
+          const wrapper = document.createElement("div");
+          wrapper.className = "perspective-1200 w-64 sm:w-72 h-[390px] sm:h-[420px] cursor-pointer animate-pop-in";
+          wrapper.style.animationDelay = `${idx * 0.12}s`;
+
+          wrapper.innerHTML = `
+            <div class="card-3d-inner" data-flipped="false">
+              <!-- CARD BACK (Brushed Metallic Emerald & Gold Fantasy Title) -->
+              <div class="card-face card-face-back booster-foil border-2 border-emerald-300/60 flex flex-col items-center justify-center p-6 text-center shadow-2xl">
+                <div class="w-24 h-24 rounded-full border-2 border-emerald-300/65 bg-emerald-950/80 flex items-center justify-center mb-4 shadow-[0_0_20px_rgba(16,185,129,0.35)]">
+                  <span class="text-4xl">✨</span>
+                </div>
+                <div class="font-fantasy-title gold-emboss text-xl font-black">POPBESTIARY</div>
+                <div class="text-xs text-emerald-100 mt-2 px-3 py-1 rounded-full bg-emerald-950/65 border border-emerald-300/35">Touchez pour révéler</div>
+              </div>
+
+              <!-- CARD FRONT -->
+              <div class="card-face card-face-front bg-[#071813] ${getRarityClass(card.rarete)} ${holoClass} flex flex-col">
+                <div class="holo-sheen"></div>
+                <div class="px-3 py-2 bg-[#040f0c] flex items-center justify-between border-b border-emerald-900/80">
+                  <span class="text-[10px] font-mono font-bold text-emerald-300/80">#${String(card.id).padStart(4, "0")}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${getRarityBadgeStyle(card.rarete)}">${card.rarete}</span>
+                </div>
+
+                <div class="relative flex-1 bg-[#040f0c] overflow-hidden">
+                  <img src="${card.image}" alt="${card.nom}" class="w-full h-full object-cover" />
+                  ${isNew
+                    ? `<span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-emerald-400 text-slate-950 font-black text-[10px] shadow">NOUVEAU !</span>`
+                    : `<span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-[#040f0c]/90 text-amber-300 font-bold text-[10px] border border-amber-400/40">x${state.owned[card.id]}</span>`
+                  }
+                </div>
+
+                <div class="p-3 bg-[#040f0c] border-t border-emerald-900/80">
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-amber-400">${card.univers}</div>
+                  <h4 class="font-display text-sm font-bold text-white truncate mt-0.5">${card.nom}</h4>
+                  <p class="text-[11px] text-emerald-200/75 truncate mt-0.5">${card.espece}</p>
+                </div>
+              </div>
+            </div>
+          `;
+
+          // Interactive holographic tilt reflection
+          wrapper.addEventListener("pointermove", e => {
+            const rect = wrapper.getBoundingClientRect();
+            const px = ((e.clientX - rect.left) / rect.width) * 100;
+            const py = ((e.clientY - rect.top) / rect.height) * 100;
+            wrapper.style.setProperty("--mx", `${px}%`);
+            wrapper.style.setProperty("--my", `${py}%`);
+          });
+
+          wrapper.addEventListener("click", () => {
+            const inner = wrapper.querySelector(".card-3d-inner");
+            if (inner.dataset.flipped === "false") {
+              inner.dataset.flipped = "true";
+              inner.classList.add("is-flipped");
+              const rect = wrapper.getBoundingClientRect();
+              if (["Épique", "Mythique"].includes(card.rarete)) {
+                spawnSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2, 28);
+              }
+            } else {
+              openCreatureModal(card.id);
+            }
+          });
+
+          container.appendChild(wrapper);
+        });
+      }
+
+      document.getElementById("quickOpenBoosterBtn").addEventListener("click", () => {
+        const btn = document.getElementById("quickOpenBoosterBtn");
+        const rect = btn.getBoundingClientRect();
+        spawnSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2, 24);
+        openBoosterPack();
+      });
+
+      document.getElementById("revealAllCardsBtn").addEventListener("click", () => {
+        document.querySelectorAll("#boosterCardsContainer .card-3d-inner").forEach(inner => {
+          inner.dataset.flipped = "true";
+          inner.classList.add("is-flipped");
+        });
+      });
+
+      document.getElementById("openAnotherBoosterBtn").addEventListener("click", () => {
+        document.getElementById("boosterOpenedStage").classList.add("hidden");
+        document.getElementById("boosterOpenedStage").classList.remove("flex");
+        document.getElementById("boosterClosedStage").classList.remove("hidden");
+      });
+
+      /* --------------------------------------------------------------------------
+         7. COLLECTION BINDER WITH SEARCH, FILTERS & PAGINATION
+      -------------------------------------------------------------------------- */
+      let binderPage = 1;
+      const BINDER_PAGE_SIZE = 40;
+
+      function getFilteredCreatures() {
+        const q = document.getElementById("searchInput").value.trim().toLowerCase();
+        const univ = document.getElementById("filterUniverse").value;
+        const rar = document.getElementById("filterRarity").value;
+        const own = document.getElementById("filterOwnership").value;
+
+        return state.creatures.filter(c => {
+          const count = state.owned[c.id] || 0;
+          if (univ !== "ALL" && c.univers !== univ) return false;
+          if (rar !== "ALL" && c.rarete !== rar) return false;
+          if (own === "OWNED" && count === 0) return false;
+          if (own === "MISSING" && count > 0) return false;
+          if (own === "DUPLICATES" && count < 2) return false;
+
+          if (q) {
+            const hay = `#${c.id} ${String(c.id).padStart(4, "0")} ${c.nom} ${c.espece} ${c.origine_geo} ${c.univers} ${c.premiere_apparition}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderBinder() {
+        const filtered = getFilteredCreatures();
+        const totalPages = Math.max(1, Math.ceil(filtered.length / BINDER_PAGE_SIZE));
+        if (binderPage > totalPages) binderPage = totalPages;
+
+        const startIdx = (binderPage - 1) * BINDER_PAGE_SIZE;
+        const slice = filtered.slice(startIdx, startIdx + BINDER_PAGE_SIZE);
+
+        const grid = document.getElementById("binderGrid");
+        grid.innerHTML = "";
+
+        if (slice.length === 0) {
+          grid.innerHTML = `
+            <div class="col-span-full text-center py-16 bg-[#081c16]/70 rounded-2xl border border-emerald-900/60">
+              <p class="text-emerald-200/75 text-sm">Aucune créature ne correspond à ces critères de recherche.</p>
+            </div>
+          `;
+        } else {
+          slice.forEach(card => {
+            const count = state.owned[card.id] || 0;
+            const isOwned = count > 0;
+            const holoClass = isOwned && isHoloRarity(card.rarete) ? "has-holo" : "";
+
+            const el = document.createElement("div");
+            el.className = `group relative rounded-2xl bg-[#071813] overflow-hidden cursor-pointer transition-transform duration-200 hover:-translate-y-1 flex flex-col ${isOwned ? getRarityClass(card.rarete) : "border border-emerald-900/60 opacity-65 hover:opacity-95"} ${holoClass}`;
+
+            el.innerHTML = `
+              <div class="holo-sheen"></div>
+              <div class="px-2.5 py-1.5 bg-[#040f0c] flex items-center justify-between border-b border-emerald-900/70 text-[10px]">
+                <span class="font-mono font-bold text-emerald-300/80">#${String(card.id).padStart(4, "0")}</span>
+                <span class="font-bold px-1.5 py-0.5 rounded ${getRarityBadgeStyle(card.rarete)}">${card.rarete}</span>
+              </div>
+
+              <div class="relative aspect-[3/4] bg-[#040f0c] overflow-hidden">
+                <img src="${card.image}" alt="${card.nom}" loading="lazy" class="w-full h-full object-cover transition duration-300 group-hover:scale-105 ${isOwned ? "" : "grayscale brightness-50"}" />
+                ${isOwned
+                  ? `<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-lg bg-[#040f0c]/90 text-amber-300 border border-amber-400/40 font-bold text-[11px]">x${count}</span>`
+                  : `<div class="absolute inset-0 flex items-center justify-center"><span class="px-2.5 py-1 rounded-lg bg-[#040f0c]/85 text-emerald-300/80 text-[11px] font-semibold border border-emerald-800/80">🔒 Non découverte</span></div>`
+                }
+              </div>
+
+              <div class="p-2.5 bg-[#040f0c] border-t border-emerald-900/70">
+                <div class="text-[10px] font-semibold text-amber-400/90 truncate">${card.univers} • ${card.espece}</div>
+                <h4 class="font-display text-xs sm:text-sm font-bold text-white truncate mt-0.5">${card.nom}</h4>
+              </div>
+            `;
+
+            el.addEventListener("click", () => openCreatureModal(card.id));
+            grid.appendChild(el);
+          });
+        }
+
+        renderBinderPagination(totalPages, filtered.length);
+      }
+
+      function renderBinderPagination(totalPages, totalItems) {
+        const pag = document.getElementById("binderPagination");
+        if (totalPages <= 1) {
+          pag.innerHTML = `<span class="text-xs text-emerald-300/70">${totalItems} créature(s) affichée(s)</span>`;
+          return;
+        }
+
+        pag.innerHTML = `
+          <button id="prevPageBtn" ${binderPage === 1 ? "disabled" : ""} class="px-3.5 py-2 rounded-xl bg-[#081c16] border border-emerald-800 text-xs font-semibold text-emerald-100 disabled:opacity-40 hover:bg-emerald-900/70">
+            ← Précédent
+          </button>
+          <span class="px-3 py-2 text-xs font-semibold text-emerald-100">
+            Page <strong class="text-amber-300">${binderPage}</strong> / ${totalPages} (${totalItems} résultats)
+          </span>
+          <button id="nextPageBtn" ${binderPage === totalPages ? "disabled" : ""} class="px-3.5 py-2 rounded-xl bg-[#081c16] border border-emerald-800 text-xs font-semibold text-emerald-100 disabled:opacity-40 hover:bg-emerald-900/70">
+            Suivant →
+          </button>
+        `;
+
+        const prev = document.getElementById("prevPageBtn");
+        const next = document.getElementById("nextPageBtn");
+        if (prev) prev.addEventListener("click", () => { binderPage--; renderBinder(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+        if (next) next.addEventListener("click", () => { binderPage++; renderBinder(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+      }
+
+      ["searchInput", "filterUniverse", "filterRarity", "filterOwnership"].forEach(id => {
+        document.getElementById(id).addEventListener("input", () => {
+          binderPage = 1;
+          renderBinder();
+        });
+      });
+
+      /* --------------------------------------------------------------------------
+         8. DUPLICATE FUSION WORKSHOP (3 EXCESS DUPLICATES -> 1 HIGHER RARITY)
+      -------------------------------------------------------------------------- */
+      const FUSION_TIERS = [
+        { from: "Commune", to: "Peu commune" },
+        { from: "Peu commune", to: "Rare" },
+        { from: "Rare", to: "Épique" },
+        { from: "Épique", to: "Mythique" }
+      ];
+
+      function getExcessDuplicatesByRarity(rarity) {
+        const list = [];
+        state.creatures.forEach(c => {
+          if (c.rarete === rarity) {
+            const count = state.owned[c.id] || 0;
+            if (count > 1) {
+              list.push({ creature: c, excess: count - 1 });
+            }
+          }
+        });
+        return list;
+      }
+
+      function renderFusionWorkshop() {
+        const grid = document.getElementById("fusionRecipesGrid");
+        grid.innerHTML = "";
+
+        FUSION_TIERS.forEach(tier => {
+          const duplicates = getExcessDuplicatesByRarity(tier.from);
+          const totalExcess = duplicates.reduce((sum, item) => sum + item.excess, 0);
+          const canFuse = totalExcess >= 3;
+
+          const card = document.createElement("div");
+          card.className = "bg-[#081c16]/95 border border-emerald-800/60 rounded-2xl p-5 flex flex-col justify-between shadow-lg";
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${getRarityBadgeStyle(tier.from)}">${tier.from}</span>
+                <span class="text-amber-300 font-bold">➔</span>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${getRarityBadgeStyle(tier.to)}">${tier.to}</span>
+              </div>
+              <p class="text-xs text-emerald-200/80 mb-3">
+                Doublons excédentaires disponibles : <strong class="text-white">${totalExcess}</strong> / 3 requis
+              </p>
+              <div class="w-full h-2.5 bg-[#04100c] rounded-full overflow-hidden mb-5 border border-emerald-900">
+                <div class="h-full bg-gradient-to-r from-emerald-400 to-amber-400 transition-all" style="width: ${Math.min(100, (totalExcess / 3) * 100)}%"></div>
+              </div>
+            </div>
+
+            <button ${canFuse ? "" : "disabled"} class="fuse-btn w-full py-3 rounded-xl font-bold text-xs sm:text-sm transition ${canFuse ? "bg-gradient-to-r from-emerald-500 to-amber-400 hover:from-emerald-400 hover:to-amber-300 text-slate-950 shadow-lg" : "bg-[#04100c] text-emerald-700 border border-emerald-900/60 cursor-not-allowed"}">
+              ${canFuse ? `⚗️ Fusionner 3 ${tier.from}s` : `Doublons insuffisants (${totalExcess}/3)`}
+            </button>
+          `;
+
+          const btn = card.querySelector(".fuse-btn");
+          if (canFuse) {
+            btn.addEventListener("click", e => {
+              executeFusion(tier.from, tier.to, e.clientX, e.clientY);
+            });
+          }
+
+          grid.appendChild(card);
+        });
+      }
+
+      function executeFusion(fromRarity, toRarity, x, y) {
+        const duplicates = getExcessDuplicatesByRarity(fromRarity);
+        let remainingToConsume = 3;
+
+        for (const entry of duplicates) {
+          if (remainingToConsume <= 0) break;
+          const take = Math.min(entry.excess, remainingToConsume);
+          state.owned[entry.creature.id] -= take;
+          remainingToConsume -= take;
+        }
+
+        const targetPool = state.creatures.filter(c => c.rarete === toRarity);
+        const unownedTarget = targetPool.filter(c => !(state.owned[c.id] > 0));
+        const finalPool = unownedTarget.length > 0 ? unownedTarget : targetPool;
+        const reward = finalPool[Math.floor(Math.random() * finalPool.length)];
+
+        state.owned[reward.id] = (state.owned[reward.id] || 0) + 1;
+        saveState();
+        updateGlobalStats();
+        renderFusionWorkshop();
+
+        spawnSparkles(x || window.innerWidth / 2, y || window.innerHeight / 2, 32);
+        showToast(`⚗️ Fusion réussie ! Vous avez obtenu ${reward.nom} (${toRarity}) !`, "success");
+        openCreatureModal(reward.id);
+      }
+
+      /* --------------------------------------------------------------------------
+         9. CREATURE INSPECTION & LIVE EDIT MODAL (WITH IMAGE URL / FILE UPLOAD)
+      -------------------------------------------------------------------------- */
+      let activeModalCreatureId = null;
+      let pendingEditUploadedImage = null;
+
+      function openCreatureModal(id) {
+        const creature = state.creatures.find(c => c.id === Number(id));
+        if (!creature) return;
+        activeModalCreatureId = creature.id;
+        pendingEditUploadedImage = null;
+
+        const count = state.owned[creature.id] || 0;
+        const modal = document.getElementById("creatureModal");
+        const viewContent = document.getElementById("modalViewContent");
+        const editForm = document.getElementById("modalEditForm");
+
+        viewContent.classList.remove("hidden");
+        editForm.classList.add("hidden");
+
+        document.getElementById("modalCardId").textContent = `#${String(creature.id).padStart(4, "0")}`;
+        const rarBadge = document.getElementById("modalRarityBadge");
+        rarBadge.textContent = creature.rarete;
+        rarBadge.className = `text-xs font-bold px-2.5 py-1 rounded-lg ${getRarityBadgeStyle(creature.rarete)}`;
+        document.getElementById("modalOwnedBadge").textContent = count > 0 ? `Possédée : x${count}` : "Non découverte";
+
+        const frame = document.getElementById("modalArtworkFrame");
+        frame.className = `w-full max-w-[260px] aspect-[3/4] rounded-2xl overflow-hidden relative shadow-xl ${getRarityClass(creature.rarete)} ${isHoloRarity(creature.rarete) ? "has-holo" : ""}`;
+        document.getElementById("modalArtworkImg").src = creature.image;
+
+        document.getElementById("modalUniverse").textContent = creature.univers;
+        document.getElementById("modalFirstApp").textContent = creature.premiere_apparition;
+        document.getElementById("modalName").textContent = creature.nom;
+        document.getElementById("modalEspece").textContent = creature.espece;
+        document.getElementById("modalDesc").textContent = creature.description;
+        document.getElementById("modalTaille").textContent = creature.taille;
+        document.getElementById("modalPoids").textContent = creature.poids;
+        document.getElementById("modalOrigine").textContent = creature.origine_geo;
+        document.getElementById("modalMatieres").textContent = creature.matieres;
+        document.getElementById("modalForts").textContent = creature.points_forts;
+        document.getElementById("modalFaibles").textContent = creature.points_faibles;
+
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+
+      document.getElementById("closeModalBtn").addEventListener("click", () => {
+        document.getElementById("creatureModal").classList.add("hidden");
+        document.getElementById("creatureModal").classList.remove("flex");
+      });
+
+      document.getElementById("creatureModal").addEventListener("click", e => {
+        if (e.target.id === "creatureModal") {
+          document.getElementById("creatureModal").classList.add("hidden");
+          document.getElementById("creatureModal").classList.remove("flex");
+        }
+      });
+
+      document.getElementById("editImageFileInput").addEventListener("change", e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          pendingEditUploadedImage = ev.target.result;
+          showToast("Image locale chargée pour cette carte.", "info");
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById("toggleEditModeBtn").addEventListener("click", () => {
+        const creature = state.creatures.find(c => c.id === activeModalCreatureId);
+        if (!creature) return;
+
+        const viewContent = document.getElementById("modalViewContent");
+        const editForm = document.getElementById("modalEditForm");
+
+        if (editForm.classList.contains("hidden")) {
+          viewContent.classList.add("hidden");
+          editForm.classList.remove("hidden");
+          Object.keys(creature).forEach(key => {
+            if (editForm.elements[key]) editForm.elements[key].value = creature[key];
+          });
+          editForm.elements["custom_image_url"].value =
+            creature.image && !creature.image.startsWith("data:image/svg+xml") ? creature.image : "";
+        } else {
+          editForm.classList.add("hidden");
+          viewContent.classList.remove("hidden");
+        }
+      });
+
+      document.getElementById("cancelEditBtn").addEventListener("click", () => {
+        document.getElementById("modalEditForm").classList.add("hidden");
+        document.getElementById("modalViewContent").classList.remove("hidden");
+      });
+
+      document.getElementById("modalEditForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const creature = state.creatures.find(c => c.id === activeModalCreatureId);
+        if (!creature) return;
+
+        const fd = new FormData(e.target);
+        ["nom", "espece", "univers", "rarete", "premiere_apparition", "taille", "poids", "origine_geo", "matieres", "points_forts", "points_faibles", "description"].forEach(key => {
+          creature[key] = String(fd.get(key) || "").trim();
+        });
+
+        const customUrl = String(fd.get("custom_image_url") || "").trim();
+        if (pendingEditUploadedImage) {
+          creature.image = pendingEditUploadedImage;
+        } else if (customUrl) {
+          creature.image = customUrl;
+        } else {
+          creature.image = generateCreatureSVG(creature);
+        }
+
+        saveState();
+        updateGlobalStats();
+        renderBinder();
+        openCreatureModal(creature.id);
+        showToast("Fiche encyclopédique et visuel mis à jour !", "success");
+      });
+
+      /* --------------------------------------------------------------------------
+         10. '+ AJOUTER UNE CARTE' MODAL
+      -------------------------------------------------------------------------- */
+      let pendingCreateUploadedImage = null;
+
+      document.getElementById("openAddModalBtn").addEventListener("click", () => {
+        pendingCreateUploadedImage = null;
+        document.getElementById("createCardForm").reset();
+        const m = document.getElementById("addCardModal");
+        m.classList.remove("hidden");
+        m.classList.add("flex");
+      });
+
+      function closeAddModal() {
+        const m = document.getElementById("addCardModal");
+        m.classList.add("hidden");
+        m.classList.remove("flex");
+      }
+
+      document.getElementById("closeAddModalBtn").addEventListener("click", closeAddModal);
+      document.getElementById("cancelAddModalBtn").addEventListener("click", closeAddModal);
+      document.getElementById("addCardModal").addEventListener("click", e => {
+        if (e.target.id === "addCardModal") closeAddModal();
+      });
+
+      document.getElementById("createImageFileInput").addEventListener("change", e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          pendingCreateUploadedImage = ev.target.result;
+          showToast("Image locale prête pour la nouvelle carte.", "info");
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById("createCardForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const maxId = state.creatures.reduce((max, c) => Math.max(max, Number(c.id)), 0);
+
+        const newCreature = {
+          id: maxId + 1,
+          nom: String(fd.get("nom") || "").trim(),
+          espece: String(fd.get("espece") || "").trim(),
+          univers: String(fd.get("univers") || "Cinéma"),
+          rarete: String(fd.get("rarete") || "Rare"),
+          taille: String(fd.get("taille") || "").trim(),
+          poids: String(fd.get("poids") || "").trim(),
+          origine_geo: String(fd.get("origine_geo") || "").trim(),
+          matieres: String(fd.get("matieres") || "").trim(),
+          points_forts: String(fd.get("points_forts") || "").trim(),
+          points_faibles: String(fd.get("points_faibles") || "").trim(),
+          premiere_apparition: String(fd.get("premiere_apparition") || "").trim(),
+          description: String(fd.get("description") || "").trim()
+        };
+
+        const customUrl = String(fd.get("custom_image_url") || "").trim();
+        if (pendingCreateUploadedImage) {
+          newCreature.image = pendingCreateUploadedImage;
+        } else if (customUrl) {
+          newCreature.image = customUrl;
+        } else {
+          newCreature.image = generateCreatureSVG(newCreature);
+        }
+
+        state.creatures.push(newCreature);
+        state.owned[newCreature.id] = 1;
+        saveState();
+        updateGlobalStats();
+        renderBinder();
+        closeAddModal();
+
+        showToast(`✨ ${newCreature.nom} (#${newCreature.id}) ajoutée à votre collection !`, "success");
+        openCreatureModal(newCreature.id);
+      });
+
+      /* --------------------------------------------------------------------------
+         11. JSON & CSV EXPORT / IMPORT (PRESERVING ALL FIELDS INCLUDING 'image')
+      -------------------------------------------------------------------------- */
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      document.getElementById("exportJsonBtn").addEventListener("click", () => {
+        const payload = JSON.stringify({
+          version: "3.0",
+          exportedAt: new Date().toISOString(),
+          boostersOpened: state.boostersOpened,
+          owned: state.owned,
+          creatures: state.creatures
+        }, null, 2);
+        downloadFile("popbestiary-tcg-1000.json", payload, "application/json");
+        showToast("Sauvegarde JSON exportée avec succès !", "success");
+      });
+
+      document.getElementById("exportCsvBtn").addEventListener("click", () => {
+        const headers = [
+          "id", "nom", "univers", "rarete", "espece", "taille", "poids",
+          "origine_geo", "matieres", "points_forts", "points_faibles",
+          "premiere_apparition", "description", "image", "possedees"
+        ];
+        const escapeCsv = val => `"${String(val ?? "").replace(/"/g, '""')}"`;
+        const rows = [headers.join(",")];
+
+        state.creatures.forEach(c => {
+          const line = headers.map(h => h === "possedees" ? (state.owned[c.id] || 0) : escapeCsv(c[h]));
+          rows.push(line.join(","));
+        });
+
+        downloadFile("popbestiary-tcg-1000.csv", "\uFEFF" + rows.join("\n"), "text/csv;charset=utf-8;");
+        showToast("Encyclopédie CSV exportée avec succès !", "success");
+      });
+
+      document.getElementById("importFileInput").addEventListener("change", e => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const text = ev.target.result;
+            if (file.name.endsWith(".json")) {
+              const parsed = JSON.parse(text);
+              if (parsed.owned) state.owned = parsed.owned;
+              if (typeof parsed.boostersOpened === "number") state.boostersOpened = parsed.boostersOpened;
+              if (Array.isArray(parsed.creatures) && parsed.creatures.length > 0) {
+                state.creatures = parsed.creatures.map(c => {
+                  const normalized = {
+                    ...c,
+                    espece: c.espece || c.type || "Créature",
+                    rarete: normalizeRarity(c.rarete)
+                  };
+                  if (!normalized.image) normalized.image = generateCreatureSVG(normalized);
+                  return normalized;
+                });
+              }
+              saveState();
+              updateGlobalStats();
+              renderBinder();
+              showToast("Sauvegarde JSON restaurée avec succès !", "success");
+            } else if (file.name.endsWith(".csv")) {
+              const lines = text.split(/\r?\n/).filter(l => l.trim());
+              if (lines.length < 2) throw new Error("Fichier CSV vide");
+              const parseCsvLine = line => {
+                const res = [];
+                let cur = "", inQuotes = false;
+                for (let i = 0; i < line.length; i++) {
+                  const ch = line[i];
+                  if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+                  else if (ch === '"') { inQuotes = !inQuotes; }
+                  else if (ch === "," && !inQuotes) { res.push(cur); cur = ""; }
+                  else { cur += ch; }
+                }
+                res.push(cur);
+                return res;
+              };
+              const headers = parseCsvLine(lines[0]).map(h => h.replace(/^\uFEFF/, "").trim());
+              const importedCreatures = [];
+              const importedOwned = {};
+
+              for (let i = 1; i < lines.length; i++) {
+                const cols = parseCsvLine(lines[i]);
+                const obj = {};
+                headers.forEach((h, idx) => { obj[h] = cols[idx] || ""; });
+                obj.id = Number(obj.id) || i;
+                obj.espece = obj.espece || obj.type || "Créature";
+                obj.rarete = normalizeRarity(obj.rarete);
+                const qty = Number(obj.possedees) || 0;
+                delete obj.possedees;
+                if (!obj.image) obj.image = generateCreatureSVG(obj);
+                importedCreatures.push(obj);
+                if (qty > 0) importedOwned[obj.id] = qty;
+              }
+
+              state.creatures = importedCreatures;
+              state.owned = importedOwned;
+              saveState();
+              updateGlobalStats();
+              renderBinder();
+              showToast(`${importedCreatures.length} créatures importées depuis le CSV !`, "success");
+            }
+          } catch (err) {
+            showToast("Erreur lors de l'importation : " + err.message, "error");
+          }
+          e.target.value = "";
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById("resetProgressBtn").addEventListener("click", () => {
+        state.owned = {};
+        state.boostersOpened = 0;
+        saveState();
+        updateGlobalStats();
+        renderBinder();
+        showToast("Votre collection personnelle a été réinitialisée.", "info");
+      });
+
+      /* --------------------------------------------------------------------------
+         12. INITIALIZATION
+      -------------------------------------------------------------------------- */
+      loadState();
+      updateGlobalStats();
+      initBoosterTearGesture();
+      renderBinder();
+    })();
+  </script>
+</body>
+</html>
